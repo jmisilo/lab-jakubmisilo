@@ -3,3 +3,9 @@ declare module '*.webp' {
 
   export default source;
 }
+
+declare module '*.tsx?raw' {
+  const source: string;
+
+  export default source;
+}

@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, KeyboardEvent, ReactNode } from 'react';
 
+import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import type { LabProjectRowProps } from '@labjm/design-system';
 import {
   LabExample,
   LabLink,
@@ -11,13 +11,41 @@ import {
   PortfolioLinks,
   PortfolioProfile,
   PortfolioWorkTabs,
+  Stack,
 } from '@labjm/design-system';
 
-import '@labjm/design-system/styles.css';
-
+import type { JMCatalog, JMCatalogComponent, JMCatalogToken } from '../src/catalog';
+import * as Examples from './examples';
+import examplesSource from './examples.tsx?raw';
 import avatarUrl from './personal-image.webp';
 
+import '@labjm/design-system/styles.css';
 import './showcase.css';
+
+type PageId = 'introduction' | 'foundations' | 'components' | 'curated';
+type Route = PageId | { kind: 'component'; name: string };
+type ExampleProps = { avatarUrl?: string };
+
+const PAGE_IDS: readonly PageId[] = ['introduction', 'foundations', 'components', 'curated'];
+
+const PAGE_META: Record<PageId, { label: string; description: string }> = {
+  introduction: {
+    label: 'Introduction',
+    description: 'A practical reference for JM foundations, components and compositions.',
+  },
+  foundations: {
+    label: 'Foundations',
+    description: 'Semantic color, type, spacing, shape and motion decisions from the package.',
+  },
+  components: {
+    label: 'Components',
+    description: 'The public React exports with live states, source and TypeScript props.',
+  },
+  curated: {
+    label: 'Curated',
+    description: 'The Lab and portfolio compositions, kept together as usage references.',
+  },
+};
 
 const LAB_PROJECTS = [
   {
@@ -30,26 +58,25 @@ const LAB_PROJECTS = [
     title: 'Personal Assistant',
     href: 'https://lab.jakubmisilo.com/assistant',
     description:
-      'Personal AI agent with calories tracking, gmail & calendar integration, and more.',
+      'Personal AI agent with calories tracking, Gmail and Calendar integration, and more.',
   },
   {
     title: 'Model Router',
     href: 'https://github.com/jmisilo/model-router',
     note: 'TypeScript package',
-    description:
-      "Routes AI interactions to the right model using evaluators like Typesafe AI's Jev.",
+    description: 'Routes AI interactions to the right model using evaluator-driven selection.',
   },
   {
     title: 'AI SDK Directory',
     href: 'https://aisdk.directory',
-    description: 'List of Vercel AI SDK projects & tools.',
+    description: 'A list of Vercel AI SDK projects and tools.',
   },
   {
-    title: 'Portfolio reference',
-    href: '#portfolio',
-    description: 'Jump to the companion portfolio composition in this local reference.',
+    title: 'Foundations reference',
+    href: '#foundations',
+    description: 'Jump to the token roles used by this composition.',
   },
-] satisfies readonly LabProjectRowProps[];
+] as const;
 
 const EXPERIENCE = [
   {
@@ -58,7 +85,7 @@ const EXPERIENCE = [
     end: 'Present',
     position: 'Product Engineer',
     description:
-      'Built a Content Machine - AI-assisted content processing workflow for new & existing content of the Campy App, automating content pre-moderation, enrichment and review process. Resulted in reducing error rate for content within the app - 6.5% -> ~0.02%, and significant reduction of time spent on manual content review.',
+      'Built a Content Machine - an AI-assisted content processing workflow for new and existing content in the Campy app.',
   },
   {
     company: 'knmstudio',
@@ -66,7 +93,7 @@ const EXPERIENCE = [
     end: 'Oct 2025',
     position: 'Product Engineer',
     description:
-      'Co-founded product development & design studio for busy startup founders. Helped to turn their problems and ideas into shipped products. I owned discovery, architecture, implementation and communication, across several projects. Shipped our own products - Pagey & AI SDK Directory.',
+      'Co-founded a product development and design studio. Owned discovery, architecture, implementation and communication across several projects.',
   },
   {
     company: 'New Native',
@@ -74,7 +101,7 @@ const EXPERIENCE = [
     end: 'Dec 2024',
     position: 'Software Engineer',
     description:
-      'I helped to scale lablab.ai online hackathon platform from 0 to 200k users. Planned, designed, and built an enterprise platform for NYSE x Cohere Hackathon. AI Startup of the Year 2023: The Europas Tech Startup Awards.',
+      'Helped scale lablab.ai and planned, designed and built an enterprise platform for a NYSE x Cohere hackathon.',
   },
 ] as const;
 
@@ -93,7 +120,7 @@ const PROJECTS = [
   },
   {
     title: 'Pagey',
-    headline: 'Fastest personal page builder',
+    headline: 'Fast personal page builder',
     date: 'Summer 2025',
     href: 'https://pagey.xyz?utm_source=jakubmisilo.com',
   },
@@ -105,13 +132,13 @@ const PROJECTS = [
   },
   {
     title: 'AI SDK Directory',
-    headline: 'List of Vercel AI SDK projects & tools',
+    headline: 'A list of Vercel AI SDK projects and tools',
     date: 'October 2025',
     href: 'https://aisdk.directory?utm_source=jakubmisilo.com',
   },
   {
     title: 'CLIPxGPT Captioner',
-    headline: 'Image Captioning Model based on CLIP & GPT-2',
+    headline: 'Image captioning model based on CLIP and GPT-2',
     date: '2022 - 2023',
     href: 'https://github.com/jmisilo/clip-gpt-captioning',
   },
@@ -130,24 +157,489 @@ const BLOG_POSTS = [
   },
 ] as const;
 
+const CATALOG: JMCatalog = __JM_CATALOG__;
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function componentHash(name: string) {
+  return `component-${slugify(name)}`;
+}
+
+function routeForHash(hash: string): Route {
+  const normalized = hash.replace(/^#/, '').trim().toLowerCase();
+  if (PAGE_IDS.includes(normalized as PageId)) return normalized as PageId;
+  const component = CATALOG.components.find((entry) => componentHash(entry.name) === normalized);
+  return component ? { kind: 'component', name: component.name } : 'introduction';
+}
+
+function routePage(route: Route): PageId {
+  return typeof route === 'string' ? route : 'components';
+}
+
+function sourceForExample(name: string) {
+  const startMarker = `/* @jm-example ${name} */`;
+  const endMarker = `/* @jm-example:end ${name} */`;
+  const start = examplesSource.indexOf(startMarker);
+  const end = examplesSource.indexOf(endMarker, start + startMarker.length);
+  if (start < 0 || end < 0) return '';
+  const example = examplesSource
+    .slice(start + startMarker.length, end)
+    .replace(/^\s*\n/, '')
+    .replace(/\n\s*$/, '')
+    .trim();
+  const importsEnd = examplesSource.indexOf('/* @jm-example');
+  const imports = importsEnd > -1 ? examplesSource.slice(0, importsEnd).trim() : '';
+  return imports ? `${imports}\n\n${example}` : example;
+}
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;',
+    };
+    return entities[character] ?? character;
+  });
+}
+
+function highlightLine(line: string) {
+  const tokenPattern =
+    /(\/\/.*|\/\*.*?\*\/|'[^']*'|"[^"]*"|`[^`]*`|\b(?:import|from|export|const|function|return|true|false|undefined)\b|<\/?[A-Za-z][\w.]*)/g;
+  const parts: ReactNode[] = [];
+  let cursor = 0;
+  let match = tokenPattern.exec(line);
+  while (match) {
+    if (match.index > cursor) parts.push(escapeHtml(line.slice(cursor, match.index)));
+    const token = match[0];
+    const tokenClass =
+      token.startsWith('//') || token.startsWith('/*')
+        ? 'code-token--comment'
+        : token.startsWith('<')
+          ? 'code-token--tag'
+          : token.startsWith('"') || token.startsWith("'") || token.startsWith('`')
+            ? 'code-token--string'
+            : 'code-token--keyword';
+    parts.push(
+      <span className={`code-token ${tokenClass}`} key={`${match.index}-${token}`}>
+        {escapeHtml(token)}
+      </span>,
+    );
+    cursor = match.index + token.length;
+    match = tokenPattern.exec(line);
+  }
+  if (cursor < line.length) parts.push(escapeHtml(line.slice(cursor)));
+  return parts;
+}
+
+function CodeBlock({ source }: { source: string }) {
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+
+  async function copySource() {
+    try {
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(source);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = source;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.append(textarea);
+        textarea.select();
+        if (!document.execCommand('copy')) throw new Error('Copy command was rejected.');
+        textarea.remove();
+      }
+      setCopied(true);
+      setCopyError(false);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+      setCopyError(true);
+    }
+  }
+
+  return (
+    <div className="code-block">
+      <div className="code-block__toolbar">
+        <span>TypeScript / JSX</span>
+        <span className="code-block__actions">
+          {copyError && <span role="alert">Copy failed; select the code manually.</span>}
+          <button type="button" onClick={copySource}>
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+        </span>
+      </div>
+      <pre aria-label="Example source" tabIndex={0}>
+        <code>
+          {source.split('\n').map((line, index) => (
+            <span className="code-line" key={`${index}-${line}`}>
+              <span aria-hidden="true" className="code-line__number">
+                {index + 1}
+              </span>
+              <span className="code-line__content">{highlightLine(line)}</span>
+            </span>
+          ))}
+        </code>
+      </pre>
+    </div>
+  );
+}
+
+function ExampleFrame({
+  children,
+  label,
+  source,
+}: {
+  children: ReactNode;
+  label: string;
+  source: string;
+}) {
+  const [showCode, setShowCode] = useState(false);
+  return (
+    <article className="preview-card">
+      <div className="preview-card__content">{children}</div>
+      <div className="preview-card__footer">
+        <span>{label}</span>
+        <button
+          aria-expanded={showCode}
+          className="show-code-button"
+          type="button"
+          onClick={() => setShowCode((visible) => !visible)}
+        >
+          {showCode ? 'Hide code' : 'Show code'}
+          <span aria-hidden="true">{showCode ? '−' : '+'}</span>
+        </button>
+      </div>
+      {showCode && <CodeBlock source={source} />}
+    </article>
+  );
+}
+
+function PageHeader({ title, description }: { title: string; description: string }) {
+  return (
+    <header className="page-header">
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </header>
+  );
+}
+
+function TokenRow({ token }: { token: JMCatalogToken }) {
+  const isVisual = /color|surface|border|status|tab|text/.test(token.name);
+  return (
+    <div className="token-row" data-token-name={token.name}>
+      <span
+        aria-hidden="true"
+        className={`token-row__swatch${isVisual ? '' : 'token-row__swatch--neutral'}`}
+        style={isVisual ? { backgroundColor: `var(${token.name})` } : undefined}
+      />
+      <div className="token-row__name">
+        <code>{token.name}</code>
+        <span>{token.semantic ? 'semantic' : 'primitive'}</span>
+      </div>
+      <code className="token-row__value">{token.value}</code>
+      <p>{token.purpose}</p>
+    </div>
+  );
+}
+
+function PropsTable({ component }: { component: JMCatalogComponent }) {
+  const props = component.ownProps.length ? component.ownProps : component.props;
+  return (
+    <>
+      <div className="props-table-wrap">
+        <table className="props-table">
+          <caption>Generated from the TypeScript props for {component.name}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Type</th>
+              <th scope="col">Default</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.length ? (
+              props.map((prop) => (
+                <tr key={prop.name}>
+                  <th scope="row">
+                    <code>{prop.name}</code>
+                    {prop.required && <span className="prop-required">required</span>}
+                  </th>
+                  <td>
+                    <code>{prop.type}</code>
+                  </td>
+                  <td>{prop.default ? <code>{prop.default}</code> : '—'}</td>
+                  <td>
+                    {prop.description}
+                    {prop.inherited && <span className="prop-inherited">Inherited</span>}
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={4}>No own props.</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      {component.inheritedProps.length > 0 && (
+        <p className="props-inherited-note">
+          Also accepts native element attributes ({component.inheritedProps.length} inherited
+          props).
+        </p>
+      )}
+    </>
+  );
+}
+
+const COMPONENT_EXAMPLES: Record<string, ComponentType<ExampleProps>> = {
+  LabText: Examples.LabTextExample,
+  LabSmallText: Examples.LabSmallTextExample,
+  LabLink: Examples.LabLinkExample,
+  LabDivider: Examples.LabDividerExample,
+  LabProjectRow: Examples.LabProjectRowExample,
+  LabStatus: Examples.LabStatusExample,
+  LabStatusSkeleton: Examples.LabStatusSkeletonExample,
+  LabExample: Examples.LabExampleExample,
+  PortfolioProfile: Examples.PortfolioProfileExample,
+  PortfolioLinks: Examples.PortfolioLinksExample,
+  PortfolioExperience: Examples.PortfolioExperienceExample,
+  PortfolioExperienceRow: Examples.PortfolioExperienceRowExample,
+  PortfolioWorkTabs: Examples.PortfolioWorkTabsExample,
+  Stack: Examples.StackExample,
+};
+
+function ComponentPreview({ component }: { component: JMCatalogComponent }) {
+  const Example = COMPONENT_EXAMPLES[component.name];
+  if (!Example)
+    return <p className="empty-preview">No live preview is registered for this export.</p>;
+  return <Example avatarUrl={avatarUrl} />;
+}
+
+function IntroductionPage() {
+  const healthyToken = CATALOG.tokens.find((token) => token.name === '--jm-color-status-healthy');
+  const statusComponent = CATALOG.components.find((component) => component.name === 'LabStatus');
+  return (
+    <Stack as="div" data-showcase-page="introduction" gap="section">
+      <PageHeader title="JM design system" description={PAGE_META.introduction.description} />
+      <section className="prose-section">
+        <h2>What is here</h2>
+        <p>
+          Foundations list the tokens the package defines, with their values and purpose. Components
+          show the public React exports with live states, source and props generated from
+          TypeScript. Curated keeps the Lab and portfolio compositions together so usage decisions
+          stay visible.
+        </p>
+        <p>
+          Everything in this reference is bundled locally. Use the sidebar or press <kbd>⌘ K</kbd> /{' '}
+          <kbd>Ctrl K</kbd> to find a token, component or composition.
+        </p>
+      </section>
+      <section className="prose-section">
+        <h2>Rendered from @labjm/design-system</h2>
+        <ExampleFrame label="LabStatus · live states" source={sourceForExample('LabStatus')}>
+          <Examples.LabStatusExample />
+        </ExampleFrame>
+        <div className="intro-support-grid">
+          <section className="intro-support-card" aria-labelledby="healthy-token-heading">
+            <h3 id="healthy-token-heading">Status token</h3>
+            <p>The healthy indicator is a named role, not a one-off color.</p>
+            {healthyToken && <TokenRow token={healthyToken} />}
+          </section>
+          <section className="intro-support-card" aria-labelledby="status-props-heading">
+            <h3 id="status-props-heading">LabStatus props</h3>
+            {statusComponent && <PropsTable component={statusComponent} />}
+          </section>
+        </div>
+      </section>
+      <section className="prose-section intro-links">
+        <h2>Start with</h2>
+        <div className="intro-link-grid">
+          <a className="reference-link-card" href="#foundations">
+            <span>Foundations</span>
+            <small>Roles, type, spacing and motion</small>
+          </a>
+          <a className="reference-link-card" href="#components">
+            <span>Components</span>
+            <small>Live variants and generated props</small>
+          </a>
+          <a className="reference-link-card" href="#curated">
+            <span>Curated</span>
+            <small>Lab and portfolio compositions</small>
+          </a>
+        </div>
+      </section>
+    </Stack>
+  );
+}
+
+function FoundationsPage() {
+  const tokens = CATALOG.tokens ?? [];
+  return (
+    <Stack as="div" data-showcase-page="foundations" gap="section">
+      <PageHeader title="Foundations" description={PAGE_META.foundations.description} />
+      <section className="prose-section">
+        <h2>Semantic choices first</h2>
+        <p>
+          Use roles such as <code>--jm-color-text-readable</code> and <code>--jm-space-4</code> at
+          the point of use. Each role resolves to a primitive below, so a host can theme the package
+          without copying generated values.
+        </p>
+      </section>
+      <section className="token-section" aria-labelledby="token-inventory">
+        <div className="section-heading-row">
+          <div>
+            <h2 id="token-inventory">Token inventory</h2>
+            <p>
+              {tokens.length} tokens from <code>src/tokens.css</code>.
+            </p>
+          </div>
+          <span className="section-count">{tokens.length}</span>
+        </div>
+        {tokens.length ? (
+          <div className="token-list">
+            {tokens.map((token) => (
+              <TokenRow key={token.name} token={token} />
+            ))}
+          </div>
+        ) : (
+          <p className="empty-state">The generated catalog has no tokens yet.</p>
+        )}
+      </section>
+      <section className="prose-section foundation-notes">
+        <h2>Reference settings</h2>
+        <div className="note-grid">
+          <div>
+            <span>Type</span>
+            <p>Inter Display · body 16/24 · small 14/20 · headings 18/28 and 20/28</p>
+          </div>
+          <div>
+            <span>Shell</span>
+            <p>20 px gutters · max widths 480 / 560 / 608 px at 0 / 640 / 768 px</p>
+          </div>
+          <div>
+            <span>Motion</span>
+            <p>100 / 125 / 150 / 200 / 350 ms · reduced motion removes movement</p>
+          </div>
+          <div>
+            <span>Contrast</span>
+            <p>Zinc-400 preserves source metadata; zinc-500 is the readable alternative.</p>
+          </div>
+        </div>
+      </section>
+    </Stack>
+  );
+}
+
+function ComponentsPage() {
+  return (
+    <Stack as="div" data-showcase-page="components" gap="section">
+      <PageHeader title="Components" description={PAGE_META.components.description} />
+      <section className="prose-section">
+        <h2>Public exports</h2>
+        <p>
+          Select an export to inspect its live variants, source-backed example and generated props.
+          The list is read from the package catalog, so a new export cannot remain undocumented.
+        </p>
+      </section>
+      <div className="component-list" aria-label="JM components">
+        {CATALOG.components.map((component) => (
+          <a
+            className="component-list__item"
+            href={`#${componentHash(component.name)}`}
+            key={component.name}
+          >
+            <div>
+              <h2>{component.name}</h2>
+              <p>{component.description}</p>
+            </div>
+            <div className="component-list__meta">
+              <span>{component.states.length} states</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </Stack>
+  );
+}
+
+function ComponentDetailPage({ component }: { component: JMCatalogComponent }) {
+  const source = sourceForExample(component.name);
+  return (
+    <Stack as="div" data-showcase-page="component-detail" gap="section">
+      <div className="detail-breadcrumb">
+        <a href="#components">Components</a>
+        <span aria-hidden="true">/</span>
+        <span>{component.name}</span>
+      </div>
+      <PageHeader title={component.name} description={component.description} />
+      <section className="component-meta">
+        <div>
+          <span className="meta-label">Export</span>
+          <code>{component.export}</code>
+        </div>
+        <div>
+          <span className="meta-label">Source</span>
+          <code>{component.source}</code>
+        </div>
+        <div>
+          <span className="meta-label">Usage</span>
+          <code>{component.usage}</code>
+        </div>
+      </section>
+      <section className="prose-section" aria-labelledby="live-example-heading">
+        <div className="section-heading-row">
+          <div>
+            <h2 id="live-example-heading">Live example</h2>
+            <p>
+              Rendered from <code>showcase/examples.tsx</code>.
+            </p>
+          </div>
+        </div>
+        <ExampleFrame label={`${component.name} · live preview`} source={source}>
+          <ComponentPreview component={component} />
+        </ExampleFrame>
+      </section>
+      <section className="prose-section" aria-labelledby="states-heading">
+        <h2 id="states-heading">States</h2>
+        <div className="state-list">
+          {component.states.map((state) => (
+            <span key={state}>{state}</span>
+          ))}
+        </div>
+      </section>
+      <section className="prose-section" aria-labelledby="props-heading">
+        <h2 id="props-heading">Props</h2>
+        <PropsTable component={component} />
+      </section>
+    </Stack>
+  );
+}
+
 function LinkList({ children }: { children: ReactNode }) {
-  return <ul className="showcase-work-list">{children}</ul>;
+  return <ul className="curated-work-list">{children}</ul>;
 }
 
 function BlogList() {
   return (
     <LinkList>
       {BLOG_POSTS.map((post) => (
-        <li className="showcase-work-row" key={post.href}>
-          <a
-            className="jm-dotted showcase-work-link"
-            href={post.href}
-            rel="noreferrer"
-            target="_blank"
-          >
+        <li className="curated-work-row" key={post.href}>
+          <a className="jm-dotted" href={post.href} rel="noreferrer" target="_blank">
             {post.title}
           </a>
-          <span className="showcase-work-date">{post.date}</span>
+          <span>{post.date}</span>
         </li>
       ))}
     </LinkList>
@@ -158,17 +650,12 @@ function ProjectList() {
   return (
     <LinkList>
       {PROJECTS.map((project) => (
-        <li className="showcase-work-project" key={project.href}>
-          <div className="showcase-work-row">
-            <a
-              className="jm-dotted showcase-work-link"
-              href={project.href}
-              rel="noreferrer"
-              target="_blank"
-            >
+        <li className="curated-work-project" key={project.href}>
+          <div className="curated-work-row">
+            <a className="jm-dotted" href={project.href} rel="noreferrer" target="_blank">
               {project.title}
             </a>
-            <span className="showcase-work-date">{project.date}</span>
+            <span>{project.date}</span>
           </div>
           <p>{project.headline}</p>
         </li>
@@ -177,279 +664,402 @@ function ProjectList() {
   );
 }
 
-function Foundations() {
+function CuratedPage() {
   return (
-    <section
-      className="jm-shell showcase-section showcase-foundations"
-      data-testid="foundations"
-      id="foundations"
-    >
-      <div className="showcase-section-heading">
-        <p className="showcase-kicker">01 / foundations</p>
-        <h2>Shared foundations</h2>
-        <p>Color roles, type, spacing, shape and motion used by both compositions.</p>
-      </div>
-
-      <div className="showcase-foundation-grid">
-        <div className="showcase-foundation-card">
-          <div className="showcase-card-heading">
-            <h3>Color roles</h3>
-            <span className="showcase-card-note">semantic aliases</span>
+    <Stack as="div" data-showcase-page="curated" gap="section">
+      <PageHeader title="Curated" description={PAGE_META.curated.description} />
+      <a className="foundations-reference" data-testid="foundations" href="#foundations">
+        <span>Foundations reference</span>
+        <small>Inspect every token role used by these compositions →</small>
+      </a>
+      <section className="curated-section" data-testid="lab-composition" id="lab">
+        <div className="section-heading-row">
+          <div>
+            <span className="eyebrow">Lab composition</span>
+            <h2>Lab JM</h2>
+            <p>Projects, destinations, notes and named API status states.</p>
           </div>
-          <div className="showcase-swatches">
-            {[
-              ['surface', '--jm-color-surface-default', 'white'],
-              ['ink', '--jm-color-text-strong', 'zinc-950'],
-              ['body', '--jm-color-text-default', 'zinc-500'],
-              ['readable', '--jm-color-text-readable', 'zinc-500'],
-              ['subtle', '--jm-color-text-subtle', 'zinc-400'],
-              ['border', '--jm-color-border-default', 'zinc-200'],
-              ['healthy', '--jm-color-status-healthy', 'green'],
-              ['failed', '--jm-color-status-failed', 'red-500'],
-            ].map(([label, variable, value]) => (
-              <div className="showcase-swatch" key={label}>
-                <span
-                  className="showcase-swatch-color"
-                  style={{ backgroundColor: `var(${variable})` }}
-                />
+          <code>data-testid="lab-example"</code>
+        </div>
+        <div className="curated-surface">
+          <LabExample
+            id="lab-example"
+            intro={
+              <>
+                Place to experiment. <LabLink href="#curated">My portfolio</LabLink>
+              </>
+            }
+            projects={LAB_PROJECTS}
+            title="Lab JM"
+          />
+        </div>
+      </section>
+      <section className="curated-section" data-testid="portfolio-example" id="portfolio">
+        <div className="section-heading-row">
+          <div>
+            <span className="eyebrow">Portfolio composition</span>
+            <h2>Jakub Misiło</h2>
+            <p>Profile, slash-separated links, experience and work tabs.</p>
+          </div>
+          <code>data-testid="portfolio-example"</code>
+        </div>
+        <div className="curated-surface curated-surface--portfolio">
+          <PortfolioProfile avatarUrl={avatarUrl} name="Jakub Misiło" role="Product Engineer">
+            <p>
+              I&apos;m a <span className="jm-dotted">product engineer</span> building AI-powered
+              products, workflows and software.
+            </p>
+            <p>
+              Over the past <span className="jm-dotted">+4 years</span> working at startups, I{' '}
+              <span className="jm-dotted">owned projects end-to-end</span> - from understanding
+              users&apos; needs to shipping and iterating on them.
+            </p>
+          </PortfolioProfile>
+          <PortfolioLinks
+            links={[
+              { label: "Let's talk", href: 'https://call.knmstudio.com' },
+              { label: 'Email me', href: 'mailto:jakub.misilo@knmstudio.com' },
+              { label: 'X', href: 'https://x.com/misilo_jakub' },
+              { label: 'LI', href: 'https://www.linkedin.com/in/jmisilo/' },
+            ]}
+          />
+          <PortfolioExperience title="My experience">
+            {EXPERIENCE.map((row) => (
+              <PortfolioExperienceRow key={`${row.company}-${row.start}`} {...row} />
+            ))}
+          </PortfolioExperience>
+          <PortfolioWorkTabs blog={<BlogList />} projects={<ProjectList />} title="My work" />
+        </div>
+      </section>
+    </Stack>
+  );
+}
+
+function SearchDialog({
+  onClose,
+  onSelect,
+}: {
+  onClose: () => void;
+  onSelect: (hash: string) => void;
+}) {
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const results = [
+    ...PAGE_IDS.map((id) => ({
+      group: 'Pages',
+      hash: `#${id}`,
+      label: PAGE_META[id].label,
+      meta: PAGE_META[id].description,
+    })),
+    ...CATALOG.components.map((component) => ({
+      group: 'Components',
+      hash: `#${componentHash(component.name)}`,
+      label: component.name,
+      meta: component.description,
+    })),
+    ...CATALOG.tokens.map((token) => ({
+      group: 'Foundations',
+      hash: '#foundations',
+      label: token.name,
+      meta: `${token.value} · ${token.purpose}`,
+    })),
+  ].filter((result) => {
+    const normalized = query.trim().toLowerCase();
+    return (
+      !normalized ||
+      `${result.label} ${result.meta} ${result.group}`.toLowerCase().includes(normalized)
+    );
+  });
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    setSelected(0);
+  }, [query]);
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      onClose();
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setSelected((current) => Math.min(current + 1, Math.max(results.length - 1, 0)));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setSelected((current) => Math.max(current - 1, 0));
+    } else if (event.key === 'Enter' && results[selected]) {
+      event.preventDefault();
+      onSelect(results[selected].hash);
+    }
+  }
+
+  return (
+    <div className="search-backdrop" role="presentation" onMouseDown={onClose}>
+      <section
+        aria-label="Search JM design system"
+        aria-modal="true"
+        className="search-dialog"
+        role="dialog"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <div className="search-dialog__input-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input
+            ref={inputRef}
+            aria-label="Search reference"
+            placeholder="Search components, tokens, pages..."
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={onKeyDown}
+          />
+          <kbd>Esc</kbd>
+        </div>
+        <div aria-live="polite" className="search-results">
+          {results.length ? (
+            results.map((result, index) => (
+              <button
+                className={index === selected ? 'search-result is-selected' : 'search-result'}
+                key={`${result.group}-${result.label}-${result.hash}`}
+                type="button"
+                onClick={() => onSelect(result.hash)}
+                onMouseEnter={() => setSelected(index)}
+              >
                 <span>
-                  <strong>{label}</strong>
-                  <small>{value}</small>
+                  <strong>{result.label}</strong>
+                  <small>{result.meta}</small>
                 </span>
-              </div>
-            ))}
-          </div>
-          <p className="showcase-foundation-footnote">
-            Zinc-400 keeps the source&apos;s low-contrast metadata. Zinc-500 is the readable
-            alternative for normal copy.
-          </p>
+                <em>{result.group}</em>
+              </button>
+            ))
+          ) : (
+            <p className="search-empty">No matching reference pages.</p>
+          )}
         </div>
-
-        <div className="showcase-foundation-card">
-          <div className="showcase-card-heading">
-            <h3>Type specimen</h3>
-            <span className="showcase-card-note">Inter Display</span>
-          </div>
-          <div className="showcase-type-specimen">
-            <div className="showcase-type-line showcase-type-line--heading">
-              <span>Page heading</span>
-              <small>20 / 28 · 500</small>
-            </div>
-            <div className="showcase-type-line showcase-type-line--section">
-              <span>Section heading</span>
-              <small>18 / 28 · 500</small>
-            </div>
-            <div className="showcase-type-line">
-              <span>Body copy that stays readable.</span>
-              <small>16 / 24 · 400</small>
-            </div>
-            <div className="showcase-type-line showcase-type-line--small">
-              <span>Small metadata and dates</span>
-              <small>14 / 20 · 400</small>
-            </div>
-            <div className="showcase-type-line showcase-type-line--italic">
-              <span>Optional italic note</span>
-              <small>14 / 20 · italic</small>
-            </div>
-          </div>
+        <div className="search-dialog__hint">
+          <span>
+            <kbd>↑</kbd>
+            <kbd>↓</kbd> to navigate
+          </span>
+          <span>
+            <kbd>Enter</kbd> to open
+          </span>
         </div>
-
-        <div className="showcase-foundation-card">
-          <div className="showcase-card-heading">
-            <h3>Spacing rhythm</h3>
-            <span className="showcase-card-note">4 px base</span>
-          </div>
-          <div className="showcase-spacing-specimen">
-            {[
-              ['space-1', '--jm-space-1'],
-              ['space-2', '--jm-space-2'],
-              ['space-4', '--jm-space-4'],
-              ['space-7', '--jm-space-7'],
-              ['space-11', '--jm-space-11'],
-            ].map(([label, variable]) => (
-              <div className="showcase-spacing-line" key={label}>
-                <span>{label}</span>
-                <i style={{ width: `var(${variable})` }} />
-              </div>
-            ))}
-          </div>
-          <p className="showcase-foundation-footnote">
-            20 px gutters · 480 / 560 / 608 px shell max widths · 1 px dividers.
-          </p>
-        </div>
-
-        <div className="showcase-foundation-card">
-          <div className="showcase-card-heading">
-            <h3>Shape &amp; motion</h3>
-            <span className="showcase-card-note">small feedback</span>
-          </div>
-          <div className="showcase-shape-specimen">
-            <div className="showcase-shape-row">
-              <span className="showcase-shape-pill showcase-shape-pill--small">4 px</span>
-              <span className="showcase-shape-pill showcase-shape-pill--large">24 px</span>
-              <span className="showcase-shape-pill showcase-shape-pill--full">full</span>
-              <span className="showcase-shape-label">radii</span>
-            </div>
-            <div className="showcase-motion-row">
-              <span className="jm-dotted showcase-dotted-sample">
-                Dotted emphasis <span aria-hidden="true">↗</span>
-              </span>
-              <span className="showcase-shape-label">8.5% stroke · 3.5 px offset</span>
-            </div>
-            <div className="showcase-motion-row">
-              <span className="showcase-motion-pair">
-                <span>Link color</span>
-                <strong>125 ms</strong>
-              </span>
-              <span className="showcase-motion-pair">
-                <span>Tab selection</span>
-                <strong>200 ms</strong>
-              </span>
-            </div>
-          </div>
-          <p className="showcase-foundation-footnote">
-            The active tab uses a full pill and 0.95 press scale; reduced motion removes movement.
-          </p>
-        </div>
-
-        <div className="showcase-foundation-card showcase-usage-card">
-          <div className="showcase-card-heading">
-            <h3>Usage</h3>
-            <span className="showcase-card-note">public API</span>
-          </div>
-          <pre>
-            <code>{`import { LabExample } from '@labjm/design-system';
-import '@labjm/design-system/styles.css';
-
-<main className="jm">
-  <div className="jm-shell">
-    <LabExample />
-  </div>
-</main>`}</code>
-          </pre>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
 
-function LabComposition() {
+function NavigationLink({
+  current,
+  href,
+  label,
+  onNavigate,
+}: {
+  current: boolean;
+  href: string;
+  label: string;
+  onNavigate: () => void;
+}) {
   return (
-    <section className="jm-shell showcase-section showcase-composition" id="lab">
-      <div className="showcase-section-heading">
-        <p className="showcase-kicker">02 / lab composition</p>
-        <h2>Lab example</h2>
-        <p>Source-derived project rows and named API states.</p>
-      </div>
-      <div className="showcase-composition-surface">
-        <LabExample
-          id="lab-example"
-          intro={
-            <>
-              Place to experiment. <LabLink href="#portfolio">My portfolio</LabLink>
-            </>
-          }
-          projects={LAB_PROJECTS}
-          title="Lab JM"
-        />
-      </div>
-    </section>
-  );
-}
-
-function PortfolioComposition() {
-  return (
-    <section
-      className="jm-shell showcase-section showcase-composition"
-      data-testid="portfolio-example"
-      id="portfolio"
+    <a
+      aria-current={current ? 'page' : undefined}
+      className={current ? 'is-current' : undefined}
+      href={href}
+      onClick={onNavigate}
     >
-      <div className="showcase-section-heading">
-        <p className="showcase-kicker">03 / portfolio composition</p>
-        <h2>Portfolio example</h2>
-        <p>Profile, experience and work tabs from the personal homepage.</p>
-      </div>
-      <div className="showcase-composition-surface showcase-portfolio-surface">
-        <PortfolioProfile avatarUrl={avatarUrl} name="Jakub Misiło" role="Product Engineer">
-          <p>
-            I&apos;m a <span className="jm-dotted">product engineer</span> building AI-powered
-            products, workflows and software.
-          </p>
-          <p>
-            Over the past <span className="jm-dotted">+4 years</span> working at startups, I{' '}
-            <span className="jm-dotted">owned projects end-to-end</span> - from understanding
-            users&apos; needs, designing solutions to shipping, measuring impact and iterating on
-            them.
-          </p>
-        </PortfolioProfile>
-
-        <PortfolioLinks
-          links={[
-            { label: "Let's talk", href: 'https://call.knmstudio.com' },
-            { label: 'Email me', href: 'mailto:jakub.misilo@knmstudio.com' },
-            { label: 'X', href: 'https://x.com/misilo_jakub' },
-            { label: 'LI', href: 'https://www.linkedin.com/in/jmisilo/' },
-          ]}
-        />
-
-        <PortfolioExperience title="My experience">
-          {EXPERIENCE.map((row) => (
-            <PortfolioExperienceRow key={`${row.company}-${row.start}`} {...row} />
-          ))}
-        </PortfolioExperience>
-
-        <PortfolioWorkTabs blog={<BlogList />} projects={<ProjectList />} title="My work" />
-      </div>
-    </section>
+      {label}
+    </a>
   );
 }
 
-function Showcase() {
+function Sidebar({
+  route,
+  open,
+  onClose,
+  onSearch,
+}: {
+  route: Route;
+  open: boolean;
+  onClose: () => void;
+  onSearch: () => void;
+}) {
+  const page = routePage(route);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const closeAfterNavigate = () => onClose();
+  useEffect(() => {
+    if (open) sidebarRef.current?.focus();
+  }, [open]);
   return (
-    <div className="jm showcase-root">
-      <header className="showcase-site-header">
-        <div className="jm-shell showcase-site-header__inner">
-          <a className="showcase-wordmark" href="#top" id="top">
-            JM / design system
-          </a>
-          <nav aria-label="Showcase sections" className="showcase-nav">
-            <a href="#foundations">Foundations</a>
-            <a href="#lab">Lab</a>
-            <a href="#portfolio">Portfolio</a>
-          </nav>
+    <aside
+      ref={sidebarRef}
+      className={open ? 'docs-sidebar is-open' : 'docs-sidebar'}
+      tabIndex={-1}
+    >
+      <div className="sidebar-topline">
+        <a className="wordmark" href="#introduction" onClick={closeAfterNavigate}>
+          <strong>JM</strong>
+          <span>Design system</span>
+        </a>
+        <button
+          aria-label="Close navigation"
+          className="sidebar-close"
+          type="button"
+          onClick={onClose}
+        >
+          ×
+        </button>
+      </div>
+      <button className="search-trigger" type="button" onClick={onSearch}>
+        <span>
+          <span aria-hidden="true">⌕</span> Search reference
+        </span>
+        <kbd>⌘ K</kbd>
+      </button>
+      <nav aria-label="Design system reference" className="sidebar-nav">
+        <div className="sidebar-group">
+          <p>Introduction</p>
+          <NavigationLink
+            current={page === 'introduction'}
+            href="#introduction"
+            label="Introduction"
+            onNavigate={closeAfterNavigate}
+          />
         </div>
-      </header>
+        <div className="sidebar-group">
+          <p>Catalog</p>
+          <NavigationLink
+            current={page === 'foundations'}
+            href="#foundations"
+            label="Foundations"
+            onNavigate={closeAfterNavigate}
+          />
+          <NavigationLink
+            current={page === 'components'}
+            href="#components"
+            label="Components"
+            onNavigate={closeAfterNavigate}
+          />
+          {(page === 'components' || typeof route === 'object') && (
+            <div aria-label="Component exports" className="sidebar-subnav">
+              {CATALOG.components.map((component) => (
+                <NavigationLink
+                  current={typeof route === 'object' && route.name === component.name}
+                  href={`#${componentHash(component.name)}`}
+                  key={component.name}
+                  label={component.name}
+                  onNavigate={closeAfterNavigate}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="sidebar-group">
+          <p>Compositions</p>
+          <NavigationLink
+            current={page === 'curated'}
+            href="#curated"
+            label="Curated"
+            onNavigate={closeAfterNavigate}
+          />
+        </div>
+      </nav>
+      <p className="sidebar-footer">Local package reference</p>
+    </aside>
+  );
+}
 
-      <main>
-        <div className="showcase-intro jm-shell">
-          <p className="showcase-kicker">A local reference</p>
-          <h1>JM design system</h1>
-          <p>
-            Foundations, Lab and portfolio examples, bundled locally from the public package
-            exports.
-          </p>
-        </div>
-        <Foundations />
-        <div className="showcase-compositions">
-          <LabComposition />
-          <PortfolioComposition />
+function MobileBar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void }) {
+  return (
+    <header className="mobile-bar">
+      <button aria-label="Open navigation" type="button" onClick={onMenu}>
+        <span aria-hidden="true">☰</span>
+      </button>
+      <a href="#introduction">
+        <strong>JM</strong> Design system
+      </a>
+      <button aria-label="Search reference" type="button" onClick={onSearch}>
+        <span aria-hidden="true">⌕</span>
+      </button>
+    </header>
+  );
+}
+
+function App() {
+  const [route, setRoute] = useState<Route>(() => routeForHash(window.location.hash));
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const onHashChange = () => setRoute(routeForHash(window.location.hash));
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setSearchOpen(true);
+      }
+      if (event.key === 'Escape') {
+        setSidebarOpen(false);
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const page = routePage(route);
+  const detail =
+    typeof route === 'object'
+      ? CATALOG.components.find((component) => component.name === route.name)
+      : undefined;
+
+  function selectSearchResult(hash: string) {
+    setSearchOpen(false);
+    window.location.hash = hash;
+  }
+
+  return (
+    <div className="jm docs-app">
+      <MobileBar onMenu={() => setSidebarOpen(true)} onSearch={() => setSearchOpen(true)} />
+      <Sidebar
+        onClose={() => setSidebarOpen(false)}
+        onSearch={() => setSearchOpen(true)}
+        open={sidebarOpen}
+        route={route}
+      />
+      {sidebarOpen && (
+        <button
+          aria-label="Close navigation"
+          className="sidebar-backdrop"
+          type="button"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+      <main className="docs-content">
+        <div className="docs-main">
+          {page === 'introduction' && <IntroductionPage />}
+          {page === 'foundations' && <FoundationsPage />}
+          {page === 'components' && <ComponentsPage />}
+          {page === 'curated' && <CuratedPage />}
+          {detail && <ComponentDetailPage component={detail} />}
         </div>
       </main>
-
-      <footer className="showcase-footer jm-shell">
-        <span>JM / local reference</span>
-        <a href="#top">Back to top ↑</a>
-      </footer>
+      {searchOpen && (
+        <SearchDialog onClose={() => setSearchOpen(false)} onSelect={selectSearchResult} />
+      )}
     </div>
   );
 }
 
 const rootElement = document.getElementById('root');
 
-if (!rootElement) {
-  throw new Error('The showcase root element is missing.');
-}
+if (!rootElement) throw new Error('The showcase root element is missing.');
 
-document.body.classList.add('jm');
-document.body.style.margin = '0';
-createRoot(rootElement).render(<Showcase />);
+createRoot(rootElement).render(<App />);
