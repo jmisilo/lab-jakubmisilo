@@ -172,6 +172,8 @@ function componentHash(name: string) {
 
 function routeForHash(hash: string): Route {
   const normalized = hash.replace(/^#/, '').trim().toLowerCase();
+  if (normalized === 'top') return 'introduction';
+  if (normalized === 'lab' || normalized === 'portfolio') return 'curated';
   if (PAGE_IDS.includes(normalized as PageId)) return normalized as PageId;
   const component = CATALOG.components.find((entry) => componentHash(entry.name) === normalized);
   return component ? { kind: 'component', name: component.name } : 'introduction';
