@@ -2,35 +2,20 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
 const cx = (...names: Array<string | undefined>) => names.filter(Boolean).join(' ');
 
-export type LabTextProps = ComponentPropsWithoutRef<'p'>;
-export const LabText = ({ className, ...props }: LabTextProps) => (
+export const LabText = ({ className, ...props }: ComponentPropsWithoutRef<'p'>) => (
   <p {...props} className={cx('jm-lab-text', className)} />
 );
 
-export type LabSmallTextProps = ComponentPropsWithoutRef<'small'>;
-export const LabSmallText = ({ className, ...props }: LabSmallTextProps) => (
+export const LabSmallText = ({ className, ...props }: ComponentPropsWithoutRef<'small'>) => (
   <small {...props} className={cx('jm-lab-small', className)} />
 );
 
-export interface LabLinkProps extends Omit<
-  ComponentPropsWithoutRef<'a'>,
-  'href' | 'rel' | 'target'
-> {
+export interface LabLinkProps extends Omit<ComponentPropsWithoutRef<'a'>, 'href'> {
   href: string;
   external?: boolean;
-  rel?: string;
-  target?: string;
 }
 
-export const LabLink = ({
-  children,
-  className,
-  external,
-  href,
-  rel,
-  target,
-  ...props
-}: LabLinkProps) => {
+export const LabLink = ({ children, className, external, href, ...props }: LabLinkProps) => {
   const isExternal = external ?? /^https?:\/\//i.test(href);
   return (
     <a
@@ -38,8 +23,8 @@ export const LabLink = ({
       className={cx('jm-lab-link', className)}
       data-external={isExternal ? 'true' : undefined}
       href={href}
-      rel={rel ?? (isExternal ? 'noopener noreferrer' : undefined)}
-      target={target ?? (isExternal ? '_blank' : undefined)}
+      rel={props.rel ?? (isExternal ? 'noopener noreferrer' : undefined)}
+      target={props.target ?? (isExternal ? '_blank' : undefined)}
     >
       {children}
       {isExternal && (
@@ -51,8 +36,11 @@ export const LabLink = ({
   );
 };
 
-export type LabDividerProps = ComponentPropsWithoutRef<'hr'>;
-export const LabDivider = ({ className, role = 'separator', ...props }: LabDividerProps) => (
+export const LabDivider = ({
+  className,
+  role = 'separator',
+  ...props
+}: ComponentPropsWithoutRef<'hr'>) => (
   <hr {...props} className={cx('jm-lab-divider', className)} role={role} />
 );
 
@@ -63,9 +51,7 @@ export interface LabProjectRowProps extends Omit<
   title: ReactNode;
   href: string;
   description?: ReactNode;
-  headline?: ReactNode;
   note?: ReactNode;
-  tag?: ReactNode;
   external?: boolean;
 }
 
@@ -73,33 +59,25 @@ export const LabProjectRow = ({
   className,
   description,
   external,
-  headline,
   href,
   note,
-  tag,
   title,
   ...props
 }: LabProjectRowProps) => (
   <li {...props} className={cx('jm-lab-project-row', className)}>
     <LabLink className="jm-lab-project-link" external={external} href={href}>
       <span className="jm-lab-project-title">{title}</span>
-      {(note ?? tag) !== undefined && (
-        <LabSmallText className="jm-lab-project-note">({note ?? tag})</LabSmallText>
-      )}
+      {note !== undefined && <LabSmallText className="jm-lab-project-note">({note})</LabSmallText>}
     </LabLink>
-    {(description ?? headline) !== undefined && (
-      <LabSmallText className="jm-lab-project-description">{description ?? headline}</LabSmallText>
+    {description !== undefined && (
+      <LabSmallText className="jm-lab-project-description">{description}</LabSmallText>
     )}
   </li>
 );
 
-export type LabStatusValue = 'healthy' | 'failed' | 'loading' | 'ok';
-export interface LabStatusProps extends Omit<
-  ComponentPropsWithoutRef<'div'>,
-  'aria-busy' | 'children'
-> {
+export type LabStatusValue = 'healthy' | 'failed' | 'loading';
+export interface LabStatusProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
   status?: LabStatusValue;
-  state?: LabStatusValue;
   label?: string;
 }
 
@@ -108,32 +86,30 @@ const LabStatusBase = ({
   className,
   label = 'API status',
   role = 'status',
-  state,
-  status,
+  status = 'loading',
   ...props
-}: LabStatusProps) => {
-  const value =
-    (status ?? state ?? 'loading') === 'ok' ? 'healthy' : (status ?? state ?? 'loading');
-  const loading = value === 'loading';
-  return (
-    <div
-      {...props}
-      aria-busy={loading ? 'true' : undefined}
-      aria-label={ariaLabel ?? `${label}: ${value}`}
-      className={cx('jm-lab-status', className)}
-      data-status={value}
-      role={role}
-    >
-      <span className="jm-lab-status-label">{label}:</span>
-      <span aria-hidden="true" className="jm-lab-status-indicator" />
-      <span className="jm-lab-status-value">{value}</span>
-      {loading && <span aria-hidden="true" className="jm-lab-status-skeleton" />}
-    </div>
-  );
-};
+}: LabStatusProps) => (
+  <div
+    {...props}
+    aria-busy={status === 'loading' ? 'true' : undefined}
+    aria-label={ariaLabel ?? `${label}: ${status}`}
+    className={cx('jm-lab-status', className)}
+    data-status={status}
+    role={role}
+  >
+    <span className="jm-lab-status-label">{label}:</span>
+    <span
+      aria-hidden="true"
+      className={cx(
+        'jm-lab-status-indicator',
+        status === 'loading' ? 'jm-lab-status-skeleton' : undefined,
+      )}
+    />
+    <span className="jm-lab-status-value">{status}</span>
+  </div>
+);
 
-export type LabStatusSkeletonProps = Omit<LabStatusProps, 'state' | 'status'>;
-export const LabStatusSkeleton = (props: LabStatusSkeletonProps) => (
+export const LabStatusSkeleton = (props: Omit<LabStatusProps, 'status'>) => (
   <LabStatusBase {...props} status="loading" />
 );
 export const LabStatus = Object.assign(LabStatusBase, { Skeleton: LabStatusSkeleton });
@@ -142,13 +118,14 @@ const DEFAULT_PROJECTS = [
   {
     title: 'iMessage SDK',
     href: 'https://imessage-sdk.dev',
-    tag: 'Powers the AI Agent!',
-    headline: "A provider-neutral TypeScript SDK for iMessage providers' APIs.",
+    note: 'Powers the AI Agent!',
+    description: "A provider-neutral TypeScript SDK for iMessage providers' APIs.",
   },
   {
     title: 'Personal Assistant',
     href: '/assistant',
-    headline: 'Personal AI agent with calories tracking, gmail & calendar integration, and more.',
+    description:
+      'Personal AI agent with calories tracking, gmail & calendar integration, and more.',
   },
 ] satisfies readonly LabProjectRowProps[];
 
