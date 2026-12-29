@@ -1,13 +1,30 @@
-import { cn } from 'cnfast';
-import { type FC, type HTMLAttributes } from 'react';
+import * as stylex from '@stylexjs/stylex';
 
-type SkeletonProps = HTMLAttributes<HTMLDivElement> & { bgColor?: string };
+const pulse = stylex.keyframes({ '50%': { opacity: 0.5 } });
 
-export const Skeleton: FC<SkeletonProps> = (props) => {
-  return (
-    <div
-      {...props}
-      className={cn(props.className, props.bgColor ?? 'bg-black/6', 'animate-pulse rounded-sm')}
-    />
-  );
-};
+const styles = stylex.create({
+  placeholder: {
+    display: 'inline-block',
+    backgroundColor: 'var(--jm-color-surface-skeleton)',
+    borderRadius: 'var(--jm-radius-sm)',
+    animationName: pulse,
+    animationDuration: '2s',
+    animationTimingFunction: 'var(--jm-ease-standard)',
+    animationIterationCount: 'infinite',
+  },
+  status: {
+    width: 'var(--jm-space-2)',
+    height: 'var(--jm-space-2)',
+    borderRadius: 'var(--jm-radius-full)',
+  },
+  year: { width: 'var(--jm-space-10)', height: '1.125rem' },
+  widget: {
+    width: '21.875rem',
+    height: 'var(--jm-space-13-5)',
+    borderRadius: 'var(--jm-radius-full)',
+  },
+});
+
+export const Skeleton = ({ variant }: { variant: 'status' | 'year' | 'widget' }) => (
+  <div {...stylex.props(styles.placeholder, styles[variant])} />
+);

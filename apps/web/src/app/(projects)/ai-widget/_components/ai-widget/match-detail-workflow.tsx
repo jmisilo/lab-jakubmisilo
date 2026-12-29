@@ -2,6 +2,7 @@
 
 import type { FC } from 'react';
 
+import * as stylex from '@stylexjs/stylex';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { LuCheck, LuLoaderCircle } from 'react-icons/lu';
 
@@ -21,19 +22,59 @@ const MATCH_DETAIL_WORKFLOW_STEP_LABELS: Record<
   'retrieve-action-chain': 'Retrieving action chain',
 };
 
+const spin = stylex.keyframes({
+  to: { transform: 'rotate(360deg)' },
+});
+
+const styles = stylex.create({
+  steps: {
+    display: 'flex',
+    flexDirection: 'column',
+    rowGap: 'var(--jm-space-1-5)',
+  },
+  step: {
+    display: 'flex',
+    alignItems: 'center',
+    columnGap: 'var(--jm-space-1-5)',
+    color: '#959595',
+  },
+  iconSlot: {
+    position: 'relative',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconWrapper: {
+    display: 'inline-flex',
+  },
+  iconSize: {
+    width: 'var(--jm-space-4)',
+    height: 'var(--jm-space-4)',
+  },
+  done: {
+    color: 'var(--jm-color-status-healthy)',
+  },
+  pending: {
+    animationName: spin,
+    animationDuration: '1s',
+    animationTimingFunction: 'linear',
+    animationIterationCount: 'infinite',
+  },
+});
+
 export const MatchDetailWorkflow: FC<MatchDetailWorkflowProps> = ({ part }) => {
   if (part.state !== 'output-available') {
     return <LoadingText>Loading</LoadingText>;
   }
 
   return (
-    <div className="flex flex-col gap-y-1.5">
+    <div {...stylex.props(styles.steps)}>
       {part.output.steps.map(({ step, status }, index) => {
         return (
           <motion.div
             key={step}
             animate={{ opacity: 1 }}
-            className="flex items-center gap-x-1.5 text-[#959595]"
+            {...stylex.props(styles.step)}
             initial={{ opacity: 0 }}
             transition={{
               delay: index * 0.1,
@@ -41,7 +82,7 @@ export const MatchDetailWorkflow: FC<MatchDetailWorkflowProps> = ({ part }) => {
               ease: [0.23, 1, 0.32, 1],
             }}
           >
-            <span className="relative inline-flex size-4 items-center justify-center">
+            <span {...stylex.props(styles.iconSlot, styles.iconSize)}>
               <MotionConfig
                 transition={{
                   duration: 0.22,
@@ -53,7 +94,7 @@ export const MatchDetailWorkflow: FC<MatchDetailWorkflowProps> = ({ part }) => {
                   {status === 'done' ? (
                     <motion.span
                       key="done"
-                      className="inline-flex"
+                      {...stylex.props(styles.iconWrapper)}
                       initial={{
                         opacity: 0.3,
                         scale: 0.35,
@@ -62,12 +103,12 @@ export const MatchDetailWorkflow: FC<MatchDetailWorkflowProps> = ({ part }) => {
                       animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
                       exit={{ opacity: 0, scale: 0.35, filter: 'blur(6px)' }}
                     >
-                      <LuCheck className="size-4 text-[#52B371]" />
+                      <LuCheck {...stylex.props(styles.iconSize, styles.done)} />
                     </motion.span>
                   ) : (
                     <motion.span
                       key="pending"
-                      className="inline-flex"
+                      {...stylex.props(styles.iconWrapper)}
                       initial={{
                         opacity: 0.3,
                         scale: 0.35,
@@ -76,7 +117,7 @@ export const MatchDetailWorkflow: FC<MatchDetailWorkflowProps> = ({ part }) => {
                       animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
                       exit={{ opacity: 0, scale: 0.35, filter: 'blur(6px)' }}
                     >
-                      <LuLoaderCircle className="size-4 animate-spin" />
+                      <LuLoaderCircle {...stylex.props(styles.iconSize, styles.pending)} />
                     </motion.span>
                   )}
                 </AnimatePresence>

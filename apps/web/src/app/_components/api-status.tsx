@@ -1,35 +1,35 @@
-import { cn } from 'cnfast';
+import * as stylex from '@stylexjs/stylex';
 
 import { apiClient } from '@/infrastructure/api';
+import { pageStyles } from '@/ui/page-styles';
 import { Skeleton } from '@/ui/skeleton';
 
-export const ApiStatus = async () => {
-  const apiStatus = await getApiStatus();
+const styles = stylex.create({
+  status: { display: 'flex', alignItems: 'center', columnGap: '0.5ch' },
+  dot: {
+    display: 'inline-block',
+    width: 'var(--jm-space-2)',
+    height: 'var(--jm-space-2)',
+    borderRadius: 'var(--jm-radius-full)',
+  },
+  healthy: { backgroundColor: 'var(--jm-color-status-healthy)' },
+  failed: { backgroundColor: 'var(--jm-color-status-failed)' },
+});
 
-  return (
-    <div className="flex items-center gap-x-[0.5ch] text-sm">
-      <span>API Status:</span>
-      <div
-        className={cn('inline-block size-2 rounded-full', {
-          'bg-[#52B371]': apiStatus === 'ok',
-          'bg-red-500': apiStatus === 'failed',
-        })}
-      ></div>
-    </div>
-  );
-};
+const Status = ({ status }: { status?: 'ok' | 'failed' }) => (
+  <div {...stylex.props(pageStyles.small, styles.status)}>
+    <span>API Status:</span>
+    {status ? (
+      <div {...stylex.props(styles.dot, status === 'ok' ? styles.healthy : styles.failed)} />
+    ) : (
+      <Skeleton variant="status" />
+    )}
+  </div>
+);
 
-const ApiStatusSkeleton = () => {
-  return (
-    <div className="flex items-center gap-x-[0.5ch] text-sm">
-      <span>API Status:</span>
+export const ApiStatus = async () => <Status status={await getApiStatus()} />;
 
-      <Skeleton className="inline-block size-2! rounded-full!" />
-    </div>
-  );
-};
-
-ApiStatus.Skeleton = ApiStatusSkeleton;
+ApiStatus.Skeleton = Status;
 
 const getApiStatus = async () => {
   try {

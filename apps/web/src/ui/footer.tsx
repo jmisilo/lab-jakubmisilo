@@ -1,14 +1,33 @@
+import * as stylex from '@stylexjs/stylex';
 import { connection } from 'next/server';
 import { LuArrowUpRight } from 'react-icons/lu';
 
+import { pageStyles } from './page-styles';
 import { Skeleton } from './skeleton';
+
+const styles = stylex.create({
+  footer: { display: 'flex', alignItems: 'center', color: 'var(--jm-color-text-subtle)' },
+  row: { justifyContent: 'space-between' },
+  credit: { display: 'flex', alignItems: 'center', columnGap: '0.5ch' },
+  code: {
+    color: {
+      default: 'var(--jm-color-text-subtle)',
+      '@media (hover: hover)': { ':hover': 'var(--jm-color-text-link-hover)' },
+    },
+  },
+  arrow: {
+    display: 'inline-block',
+    fontSize: 'var(--jm-font-size-body)',
+    lineHeight: 'var(--jm-line-height-body)',
+  },
+});
 
 export const Footer = async () => {
   await connection();
 
   return (
-    <footer className="gap-x- flex items-center justify-between text-sm text-zinc-400">
-      <div className="flex items-center gap-x-[0.5ch]">
+    <footer {...stylex.props(pageStyles.small, styles.footer, styles.row)}>
+      <div {...stylex.props(styles.credit)}>
         <a href="https://jakubmisilo.com" target="_blank" rel="noopener noreferrer">
           © Jakub Misiło
         </a>
@@ -16,16 +35,16 @@ export const Footer = async () => {
         <span>{new Date().getFullYear()}</span>
       </div>
 
-      <div className="gap-x- flex items-center">
+      <div>
         <a
           href="https://github.com/jmisilo/lab-jakubmisilo/"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-zinc-400 transition-colors duration-125 ease-in-out hover:text-zinc-600"
+          {...stylex.props(styles.code)}
         >
           <span>Code</span>
 
-          <LuArrowUpRight className="inline-block text-base" />
+          <LuArrowUpRight {...stylex.props(styles.arrow)} />
         </a>
       </div>
     </footer>
@@ -34,11 +53,11 @@ export const Footer = async () => {
 
 const FooterSkeleton = () => {
   return (
-    <footer className="flex items-center gap-x-[0.5ch] text-sm text-zinc-400">
+    <footer {...stylex.props(pageStyles.small, styles.footer, styles.credit)}>
       <a href="https://jakubmisilo.com" target="_blank" rel="noopener noreferrer">
         © Jakub Misiło
       </a>
-      <Skeleton className="inline-block h-4.5 w-10" />
+      <Skeleton variant="year" />
     </footer>
   );
 };

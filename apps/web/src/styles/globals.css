@@ -1,13 +1,10 @@
-@import 'tailwindcss';
+@import './reset.css' layer(reset);
+@import '@labjm/design-system/tokens.css' layer(jm);
+@import './markdown.css' layer(markdown);
 
-html {
-  scroll-padding-top: 8rem;
-}
-button:not(:disabled),
-[role='button']:not([aria-disabled='true']) {
-  @apply cursor-pointer;
+::selection {
+  color: var(--jm-color-text-selection);
+  background-color: var(--jm-color-surface-selection);
 }
 
-::-webkit-scrollbar {
-  display: block;
-}
+@stylex;

@@ -1,7 +1,8 @@
 'use client';
 
-import type { FC } from 'react';
+import type { FC, PropsWithChildren } from 'react';
 
+import * as stylex from '@stylexjs/stylex';
 import { Streamdown } from 'streamdown';
 
 import type { AIWidgetMessage } from './types';
@@ -14,19 +15,39 @@ type AIWidgetAssistantMessageProps = {
   showLoader: boolean;
 };
 
+// Streamdown renders the link confirmation dialog inside the text block.
+// A native paragraph cannot contain the dialog's block elements.
+const markdownComponents = {
+  p: ({ children }: PropsWithChildren) => <div role="paragraph">{children}</div>,
+};
+
+const styles = stylex.create({
+  message: {
+    marginRight: 'var(--jm-space-10)',
+    display: 'flex',
+    flexDirection: 'column',
+    rowGap: 'var(--jm-space-2-5)',
+    color: '#333333',
+  },
+});
+
 export const AIWidgetAssistantMessage: FC<AIWidgetAssistantMessageProps> = ({
   message,
   showLoader,
 }) => {
   return (
-    <div className="mr-10 flex flex-col gap-y-2.5 text-[#333333]">
+    <div data-markdown {...stylex.props(styles.message)}>
       {showLoader ? (
         <LoadingText>Loading</LoadingText>
       ) : (
         <>
           {message.parts.map((part, index) => {
             if (part.type === 'text') {
-              return <Streamdown key={`${message.id}-${index}`}>{part.text}</Streamdown>;
+              return (
+                <Streamdown components={markdownComponents} key={`${message.id}-${index}`}>
+                  {part.text}
+                </Streamdown>
+              );
             }
 
             if (part.type === 'reasoning') {

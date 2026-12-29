@@ -3,6 +3,7 @@
 import type { SubmitEvent } from 'react';
 
 import { useChat } from '@ai-sdk/react';
+import * as stylex from '@stylexjs/stylex';
 import { DefaultChatTransport } from 'ai';
 import { motion } from 'motion/react';
 import { useCallback, useRef, useState } from 'react';
@@ -73,7 +74,7 @@ export const AIWidget = () => {
   return (
     <motion.div
       animate={{ maxWidth: isFormExpanded ? 600 : 480 }}
-      className="w-full rounded-[1.625rem] border border-[#f2f2f2] bg-[#f8f8f8] p-0.5"
+      {...stylex.props(styles.widget)}
       initial={false}
       transition={WIDGET_TRANSITION}
     >
@@ -96,3 +97,15 @@ export const AIWidget = () => {
     </motion.div>
   );
 };
+
+const styles = stylex.create({
+  widget: {
+    width: '100%',
+    borderRadius: '1.625rem',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: '#f2f2f2',
+    backgroundColor: '#f8f8f8',
+    padding: 'var(--jm-space-0-5)',
+  },
+});

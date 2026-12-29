@@ -2,10 +2,12 @@
 
 import type { FC } from 'react';
 
+import * as stylex from '@stylexjs/stylex';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import useMeasure from 'react-use-measure';
 
 import type { ModelChoice } from './types';
+import { controlStyles } from './control-styles';
 
 type AIWidgetModelSelectorProps = {
   onSelectNextModel: () => void;
@@ -23,7 +25,7 @@ export const AIWidgetModelSelector: FC<AIWidgetModelSelectorProps> = ({
       type="button"
       aria-label={`Selected model: ${selectedModel.provider} ${selectedModel.label}. Click to change model.`}
       onClick={onSelectNextModel}
-      className="overflow-hidden rounded-full border border-[#f1f1f1] bg-white p-2 pr-2.25 [box-shadow:0px_5px_3px_rgba(0,0,0,0.02),0px_2px_2px_rgba(0,0,0,0.03),0px_1px_1px_rgba(0,0,0,0.03)] transition-[background-color,scale] duration-100 hover:bg-[#fcfcfc] active:scale-97"
+      {...stylex.props(controlStyles.button, controlStyles.selector, styles.button)}
     >
       <motion.div
         animate={
@@ -31,15 +33,15 @@ export const AIWidgetModelSelector: FC<AIWidgetModelSelectorProps> = ({
             ? { width: modelIndicatorContentBounds.width + 2 }
             : undefined
         }
-        className="overflow-hidden"
+        {...stylex.props(styles.viewport)}
         transition={{ duration: 0.25, ease: 'easeInOut' }}
       >
-        <div ref={modelIndicatorContentRef} className="flex w-max items-center gap-x-1.5">
+        <div ref={modelIndicatorContentRef} {...stylex.props(styles.content)}>
           <MotionConfig transition={{ duration: 0.15, type: 'spring', bounce: 0 }}>
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
                 key={`${selectedModel.id}-icon`}
-                className="inline-flex shrink-0"
+                {...stylex.props(styles.icon)}
                 exit={{ opacity: 0, scale: 0.35, filter: 'blur(6px)' }}
                 animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
                 initial={{ opacity: 0.3, scale: 0.35, filter: 'blur(6px)' }}
@@ -51,7 +53,7 @@ export const AIWidgetModelSelector: FC<AIWidgetModelSelectorProps> = ({
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
                 key={`${selectedModel.id}-label`}
-                className="text-xs leading-4 whitespace-nowrap text-black"
+                {...stylex.props(styles.label)}
                 exit={{ opacity: 0, scale: 0.95, filter: 'blur(6px)' }}
                 animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
                 initial={{ opacity: 0.3, scale: 0.95, filter: 'blur(6px)' }}
@@ -65,3 +67,25 @@ export const AIWidgetModelSelector: FC<AIWidgetModelSelectorProps> = ({
     </motion.button>
   );
 };
+
+const styles = stylex.create({
+  button: {
+    overflow: 'hidden',
+    paddingRight: 'var(--jm-space-2-25)',
+    transitionProperty: 'background-color, scale',
+  },
+  viewport: { overflow: 'hidden' },
+  content: {
+    display: 'flex',
+    width: 'max-content',
+    alignItems: 'center',
+    columnGap: 'var(--jm-space-1-5)',
+  },
+  icon: { display: 'inline-flex', flexShrink: 0 },
+  label: {
+    fontSize: '0.75rem',
+    lineHeight: '1rem',
+    whiteSpace: 'nowrap',
+    color: 'var(--jm-color-black)',
+  },
+});

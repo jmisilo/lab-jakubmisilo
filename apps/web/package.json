@@ -14,11 +14,12 @@
     "@ai-sdk/react": "4.0.20",
     "@labjm/ai": "workspace:^",
     "@labjm/api": "workspace:^",
+    "@labjm/design-system": "workspace:*",
     "@labjm/types": "workspace:*",
     "@labjm/utilities": "workspace:*",
+    "@stylexjs/stylex": "0.19.2",
     "@vercel/analytics": "^2.0.1",
     "ai": "7.0.19",
-    "cnfast": "^0.1.0",
     "hono": "4.12.25",
     "motion": "12.40.0",
     "next": "16.3.0",
@@ -29,10 +30,12 @@
     "streamdown": "2.5.0"
   },
   "devDependencies": {
+    "@babel/core": "^7.29.7",
     "@labjm/eslint-config": "workspace:*",
     "@labjm/jest-config": "workspace:*",
     "@labjm/typescript-config": "workspace:*",
-    "@tailwindcss/postcss": "4.3.1",
+    "@stylexjs/babel-plugin": "0.19.2",
+    "@stylexjs/postcss-plugin": "0.19.2",
     "@types/jest": "^30.0.0",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
@@ -40,7 +43,6 @@
     "eslint-config-next": "16.3.0",
     "jest": "30.4.2",
     "jest-environment-jsdom": "30.4.1",
-    "tailwindcss": "4.3.1",
     "typescript": "6.0.3"
   }
 }

@@ -2,10 +2,11 @@
 
 import type { FC } from 'react';
 
-import { cn } from 'cnfast';
+import * as stylex from '@stylexjs/stylex';
 
 import type { ThinkingIntensity } from './types';
 import { THINKING_INTENSITIES } from './constants';
+import { controlStyles } from './control-styles';
 
 type AIWidgetThinkingIntensitySelectorProps = {
   onSelectNextThinkingIntensity: () => void;
@@ -17,26 +18,26 @@ export const AIWidgetThinkingIntensitySelector: FC<AIWidgetThinkingIntensitySele
   thinkingIntensity,
 }) => {
   const activeBars = THINKING_INTENSITIES.indexOf(thinkingIntensity) + 1;
-  const barHeights = ['h-1', 'h-2', 'h-3'] as const;
+  const barHeights = [styles.low, styles.medium, styles.high];
 
   return (
     <button
       type="button"
       aria-label={`Thinking intensity: ${thinkingIntensity}. Click to change thinking intensity.`}
       onClick={onSelectNextThinkingIntensity}
-      className="rounded-full border border-[#f1f1f1] bg-white p-2 [box-shadow:0px_5px_3px_rgba(0,0,0,0.02),0px_2px_2px_rgba(0,0,0,0.03),0px_1px_1px_rgba(0,0,0,0.03)] transition-all duration-100 hover:bg-[#fcfcfc] active:scale-97"
+      {...stylex.props(controlStyles.button, controlStyles.selector)}
     >
-      <span className="flex size-4 items-end justify-center gap-0.5">
+      <span {...stylex.props(styles.bars)}>
         {[1, 2, 3].map((bar) => {
           const isActive = bar <= activeBars;
 
           return (
             <span
               key={bar}
-              className={cn(
-                'w-1 rounded-full transition-colors duration-150 ease-out',
+              {...stylex.props(
+                styles.bar,
                 barHeights[bar - 1],
-                isActive ? 'bg-[#111111] opacity-100' : 'bg-[#d8d8d8] opacity-55',
+                isActive ? styles.active : styles.inactive,
               )}
             />
           );
@@ -45,3 +46,26 @@ export const AIWidgetThinkingIntensitySelector: FC<AIWidgetThinkingIntensitySele
     </button>
   );
 };
+
+const styles = stylex.create({
+  bars: {
+    display: 'flex',
+    width: 'var(--jm-space-4)',
+    height: 'var(--jm-space-4)',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    gap: 'var(--jm-space-0-5)',
+  },
+  bar: {
+    width: 'var(--jm-space-1)',
+    borderRadius: 'var(--jm-radius-full)',
+    transitionProperty: 'background-color',
+    transitionDuration: 'var(--jm-duration-default)',
+    transitionTimingFunction: 'var(--jm-ease-out)',
+  },
+  low: { height: 'var(--jm-space-1)' },
+  medium: { height: 'var(--jm-space-2)' },
+  high: { height: 'var(--jm-space-3)' },
+  active: { backgroundColor: '#111111', opacity: 1 },
+  inactive: { backgroundColor: '#d8d8d8', opacity: 0.55 },
+});
