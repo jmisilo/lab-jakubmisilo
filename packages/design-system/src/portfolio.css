@@ -141,10 +141,10 @@
   .jm-portfolio-work__panel:not([hidden]) {
     animation: jm-portfolio-tab-in var(--jm-tab-transition-duration) var(--jm-tab-transition-easing);
   }
-  .jm-portfolio-work__panel:focus-visible {
-    outline: 2px solid var(--jm-color-text-link);
-    outline-offset: 2px;
-  }
+}
+.jm-portfolio-work__panel:focus-visible {
+  outline: 2px solid var(--jm-color-text-link);
+  outline-offset: 2px;
 }
 @keyframes jm-portfolio-tab-in {
   from {
