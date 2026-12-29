@@ -412,12 +412,9 @@ function PropsTable({ component }: { component: JMCatalogComponent }) {
           </tbody>
         </table>
       </div>
-      {component.inheritedProps.length > 0 && (
-        <p className="props-inherited-note">
-          Also accepts native element attributes ({component.inheritedProps.length} inherited
-          props).
-        </p>
-      )}
+      {component.inheritedNotes?.length ? (
+        <p className="props-inherited-note">{component.inheritedNotes.join(' ')}</p>
+      ) : null}
     </>
   );
 }
@@ -452,13 +449,11 @@ function IntroductionPage() {
   return (
     <Stack as="div" data-showcase-page="introduction" gap="section">
       <PageHeader title="JM design system" description={PAGE_META.introduction.description} />
-      <section className="prose-section">
+      <section className="prose-section intro-description">
         <h2>What is here</h2>
         <p>
-          Foundations list the tokens the package defines, with their values and purpose. Components
-          show the public React exports with live states, source and props generated from
-          TypeScript. Curated keeps the Lab and portfolio compositions together so usage decisions
-          stay visible.
+          Foundations list every token, Components show live states and source, and Curated keeps
+          the Lab and portfolio compositions together.
         </p>
         <p>
           Everything in this reference is bundled locally. Use the sidebar or press <kbd>⌘ K</kbd> /{' '}
@@ -470,34 +465,11 @@ function IntroductionPage() {
         <ExampleFrame label="LabStatus · live states" source={sourceForExample('LabStatus')}>
           <Examples.LabStatusExample />
         </ExampleFrame>
-        <div className="intro-support-grid">
-          <section className="intro-support-card" aria-labelledby="healthy-token-heading">
-            <h3 id="healthy-token-heading">Status token</h3>
-            <p>The healthy indicator is a named role, not a one-off color.</p>
-            {healthyToken && <TokenRow token={healthyToken} />}
-          </section>
-          <section className="intro-support-card" aria-labelledby="status-props-heading">
-            <h3 id="status-props-heading">LabStatus props</h3>
-            {statusComponent && <PropsTable component={statusComponent} />}
-          </section>
-        </div>
+        {healthyToken && <TokenRow token={healthyToken} />}
       </section>
-      <section className="prose-section intro-links">
-        <h2>Start with</h2>
-        <div className="intro-link-grid">
-          <a className="reference-link-card" href="#foundations">
-            <span>Foundations</span>
-            <small>Roles, type, spacing and motion</small>
-          </a>
-          <a className="reference-link-card" href="#components">
-            <span>Components</span>
-            <small>Live variants and generated props</small>
-          </a>
-          <a className="reference-link-card" href="#curated">
-            <span>Curated</span>
-            <small>Lab and portfolio compositions</small>
-          </a>
-        </div>
+      <section className="prose-section intro-props">
+        <h2>Props</h2>
+        {statusComponent && <PropsTable component={statusComponent} />}
       </section>
     </Stack>
   );
@@ -824,7 +796,7 @@ function SearchDialog({
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="search-dialog__input-wrap">
-          <span aria-hidden="true">⌕</span>
+          <SearchIcon />
           <input
             ref={inputRef}
             aria-label="Search reference"
@@ -894,6 +866,15 @@ function NavigationLink({
   );
 }
 
+function SearchIcon() {
+  return (
+    <svg aria-hidden="true" className="search-icon" viewBox="0 0 16 16">
+      <circle cx="7" cy="7" r="4.5" />
+      <path d="m10.5 10.5 3 3" />
+    </svg>
+  );
+}
+
 function Sidebar({
   route,
   open,
@@ -933,7 +914,7 @@ function Sidebar({
       </div>
       <button className="search-trigger" type="button" onClick={onSearch}>
         <span>
-          <span aria-hidden="true">⌕</span> Search reference
+          <SearchIcon /> Search reference
         </span>
         <kbd>⌘ K</kbd>
       </button>
@@ -956,7 +937,7 @@ function Sidebar({
             onNavigate={closeAfterNavigate}
           />
           <NavigationLink
-            current={page === 'components'}
+            current={page === 'components' && typeof route === 'string'}
             href="#components"
             label="Components"
             onNavigate={closeAfterNavigate}
@@ -985,7 +966,6 @@ function Sidebar({
           />
         </div>
       </nav>
-      <p className="sidebar-footer">Local package reference</p>
     </aside>
   );
 }
@@ -1000,7 +980,7 @@ function MobileBar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => v
         <strong>JM</strong> Design system
       </a>
       <button aria-label="Search reference" type="button" onClick={onSearch}>
-        <span aria-hidden="true">⌕</span>
+        <SearchIcon />
       </button>
     </header>
   );
@@ -1010,12 +990,25 @@ function App() {
   const [route, setRoute] = useState<Route>(() => routeForHash(window.location.hash));
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const pageRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onHashChange = () => setRoute(routeForHash(window.location.hash));
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
+
+  useEffect(() => {
+    pageRef.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    const anchor = window.location.hash.slice(1).toLowerCase();
+    if (anchor === 'lab' || anchor === 'portfolio') {
+      window.setTimeout(
+        () => document.getElementById(anchor)?.scrollIntoView({ block: 'start' }),
+        0,
+      );
+    }
+  }, [route]);
 
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -1060,11 +1053,11 @@ function App() {
           onClick={() => setSidebarOpen(false)}
         />
       )}
-      <main className="docs-content">
+      <main ref={pageRef} className="docs-content" tabIndex={-1}>
         <div className="docs-main">
           {page === 'introduction' && <IntroductionPage />}
           {page === 'foundations' && <FoundationsPage />}
-          {page === 'components' && <ComponentsPage />}
+          {page === 'components' && !detail && <ComponentsPage />}
           {page === 'curated' && <CuratedPage />}
           {detail && <ComponentDetailPage component={detail} />}
         </div>
@@ -1080,4 +1073,5 @@ const rootElement = document.getElementById('root');
 
 if (!rootElement) throw new Error('The showcase root element is missing.');
 
+document.body.classList.add('jm');
 createRoot(rootElement).render(<App />);
