@@ -23,6 +23,7 @@ import {
   PortfolioLinks,
   PortfolioProfile,
   PortfolioWorkTabs,
+  Stack,
 } from '@labjm/design-system';
 
 import '@labjm/design-system/styles.css';
@@ -71,9 +72,13 @@ rules:
 import '@labjm/design-system/tokens.css';
 ```
 
-The public CSS entry includes the token, Lab, and portfolio styles. Do not copy
+The public CSS entry includes the token, Lab, portfolio, and Stack styles. Do not copy
 the generated values into a host stylesheet; use the semantic roles listed in
 [`docs/foundations.md`](./docs/foundations.md).
+
+Use [`Stack`](./docs/stack.md) when a composition needs a layout container. Its
+`gap`, `surface`, alignment, direction, and wrapping props are closed JM
+semantic choices; `className` and `style` are intentionally not accepted.
 
 ## Build and open the showcase
 
@@ -97,6 +102,7 @@ The React barrel (`src/index.ts`) re-exports these runtime components:
   `LabStatus`, `LabStatusSkeleton`, and `LabExample`.
 - Portfolio: `PortfolioProfile`, `PortfolioLinks`, `PortfolioExperience`,
   `PortfolioExperienceRow`, and `PortfolioWorkTabs`.
+- Layout: `Stack` with semantic element and JM token decisions.
 
 It also exports the public types `LabLinkProps`, `LabProjectRowProps`,
 `LabStatusValue`, `LabStatusProps`, `LabExampleProps`, `PortfolioLink`,
@@ -107,7 +113,7 @@ The CSS exports are:
 
 | Import                            | Use                                                                 |
 | --------------------------------- | ------------------------------------------------------------------- |
-| `@labjm/design-system/styles.css` | Tokens plus Lab and portfolio component styles                      |
+| `@labjm/design-system/styles.css` | Tokens plus Lab, portfolio, and Stack component styles              |
 | `@labjm/design-system/tokens.css` | Foundation tokens, font faces, `.jm`, `.jm-shell`, and `.jm-dotted` |
 
 ## Composition guidance
@@ -139,6 +145,8 @@ The CSS exports are:
   loading, and wrapping rules.
 - [Portfolio](./docs/portfolio.md) - profile, slash-separated links,
   experience rows, tab behavior, and accessibility.
+- [Stack](./docs/stack.md) - typed semantic layout choices and compile-time
+  escape-hatch checks.
 - [Component registry](./registry.json) - machine-readable exports, states,
   usages, source links, and verified reference settings.
 

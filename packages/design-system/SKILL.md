@@ -46,13 +46,16 @@ faces and use the documented 14/16/18/20 px type roles.
   `PortfolioExperienceRow`.
 - Pass both `blog` and `projects` slots to `PortfolioWorkTabs`. Its native
   buttons manage selection, focus, panels, and reduced motion.
+- Use `Stack` for layout containers. Choose `gap`, `surface`, `align`,
+  `justify`, `direction`, and `wrap` from its named JM unions; do not add a
+  `className` or inline `style` escape hatch.
 
 ## Public API
 
 Runtime exports: `LabText`, `LabSmallText`, `LabLink`, `LabDivider`,
 `LabProjectRow`, `LabStatus`, `LabStatusSkeleton`, `LabExample`,
 `PortfolioProfile`, `PortfolioLinks`, `PortfolioExperience`,
-`PortfolioExperienceRow`, and `PortfolioWorkTabs`.
+`PortfolioExperienceRow`, `PortfolioWorkTabs`, and `Stack`.
 
 Type exports: `LabLinkProps`, `LabProjectRowProps`, `LabStatusValue`,
 `LabStatusProps`, `LabExampleProps`, `PortfolioLink`, `WorkTab`, and
@@ -65,4 +68,5 @@ loading member.
 - [Foundations and token roles](./docs/foundations.md)
 - [Lab component states](./docs/lab.md)
 - [Portfolio component states](./docs/portfolio.md)
+- [Stack layout primitive](./docs/stack.md)
 - [Exports, provenance, and verified settings](./registry.json)
