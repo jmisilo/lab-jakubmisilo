@@ -14,7 +14,6 @@ import {
   Stack,
 } from '@labjm/design-system';
 
-import type { JMCatalog, JMCatalogComponent, JMCatalogToken } from '../src/catalog';
 import * as Examples from './examples';
 import examplesSource from './examples.tsx?raw';
 import avatarUrl from './personal-image.webp';
@@ -25,6 +24,9 @@ import './showcase.css';
 type PageId = 'introduction' | 'foundations' | 'components' | 'curated';
 type Route = PageId | { kind: 'component'; name: string };
 type ExampleProps = { avatarUrl?: string };
+type JMCatalog = typeof __JM_CATALOG__;
+type JMCatalogComponent = JMCatalog['components'][number];
+type JMCatalogToken = JMCatalog['tokens'][number];
 
 const PAGE_IDS: readonly PageId[] = ['introduction', 'foundations', 'components', 'curated'];
 
