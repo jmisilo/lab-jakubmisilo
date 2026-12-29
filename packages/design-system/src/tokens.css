@@ -1,0 +1,215 @@
+/* JM foundation tokens, extracted from lab.jakubmisilo.com and jakubmisilo.com. */
+
+@font-face {
+  font-family: 'Inter Display';
+  src: url('../../../apps/web/src/app/_utils/fonts/inter-display/InterDisplay-Regular.woff2')
+    format('woff2');
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'Inter Display';
+  src: url('../../../apps/web/src/app/_utils/fonts/inter-display/InterDisplay-Medium.woff2')
+    format('woff2');
+  font-display: swap;
+  font-style: normal;
+  font-weight: 500;
+}
+
+@font-face {
+  font-family: 'Inter Display';
+  src: url('../../../apps/web/src/app/_utils/fonts/inter-display/InterDisplay-Italic.woff2')
+    format('woff2');
+  font-display: swap;
+  font-style: italic;
+  font-weight: 400;
+}
+
+/*
+ * .jm is the opt-in scope. Primitive values live here so a host can theme the
+ * semantic aliases without making product code depend on a palette class.
+ */
+.jm {
+  /* Primitive color palette (the zinc roles are shared by both source sites). */
+  --jm-color-white: #fff;
+  --jm-color-black: #000;
+  --jm-color-red-500: #fb2c36;
+  --jm-color-green-healthy: #52b371;
+  --jm-color-zinc-100: #f4f4f5;
+  --jm-color-zinc-200: #e4e4e7;
+  --jm-color-zinc-300: #d4d4d8;
+  --jm-color-zinc-400: #9f9fa9;
+  --jm-color-zinc-500: #71717b;
+  --jm-color-zinc-600: #52525c;
+  --jm-color-zinc-700: #3f3f46;
+  --jm-color-zinc-800: #27272a;
+  --jm-color-zinc-950: #09090b;
+  --jm-color-black-6: color-mix(in srgb, var(--jm-color-black) 6%, transparent);
+  --jm-color-zinc-200-70: color-mix(in srgb, var(--jm-color-zinc-200) 70%, transparent);
+  --jm-color-zinc-300-70: color-mix(in srgb, var(--jm-color-zinc-300) 70%, transparent);
+
+  /* Primitive type, spacing, radius and motion values. */
+  --jm-font-family: 'Inter Display', interDisplay, Arial, sans-serif;
+  --jm-font-weight-regular: 400;
+  --jm-font-weight-medium: 500;
+  --jm-font-size-sm: 14px;
+  --jm-font-size-body: 16px;
+  --jm-font-size-heading-lg: 18px;
+  --jm-font-size-heading-xl: 20px;
+  --jm-line-height-sm: 20px;
+  --jm-line-height-body: 24px;
+  --jm-line-height-heading: 28px;
+  --jm-space-0-5: 2px;
+  --jm-space-0-75: 3px;
+  --jm-space-1: 4px;
+  --jm-space-1-25: 5px;
+  --jm-space-1-5: 6px;
+  --jm-space-2: 8px;
+  --jm-space-2-25: 9px;
+  --jm-space-2-5: 10px;
+  --jm-space-3: 12px;
+  --jm-space-3-5: 14px;
+  --jm-space-4: 16px;
+  --jm-space-4-75: 19px;
+  --jm-space-5: 20px;
+  --jm-space-6: 24px;
+  --jm-space-7: 28px;
+  --jm-space-8: 32px;
+  --jm-space-10: 40px;
+  --jm-space-11: 44px;
+  --jm-space-12: 48px;
+  --jm-space-13-5: 54px;
+  --jm-radius-sm: 4px;
+  --jm-radius-3xl: 24px;
+  --jm-radius-full: 9999px;
+  --jm-shell-max-width-mobile: 480px;
+  --jm-shell-max-width-sm: 560px;
+  --jm-shell-max-width-md: 608px;
+  --jm-duration-fast: 100ms;
+  --jm-duration-link: 125ms;
+  --jm-duration-default: 150ms;
+  --jm-duration-tab: 200ms;
+  --jm-duration-slow: 350ms;
+  --jm-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --jm-ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  /* Semantic roles: every role is an alias to the palette above. */
+  --jm-color-surface-default: var(--jm-color-white);
+  --jm-color-surface-subtle: var(--jm-color-zinc-100);
+  --jm-color-surface-muted: var(--jm-color-zinc-200);
+  --jm-color-surface-selection: var(--jm-color-zinc-300-70);
+  --jm-color-surface-skeleton: var(--jm-color-black-6);
+  --jm-color-text-default: var(--jm-color-zinc-500);
+  --jm-color-text-strong: var(--jm-color-zinc-950);
+  --jm-color-text-emphasis: var(--jm-color-zinc-800);
+  --jm-color-text-subtle: var(--jm-color-zinc-400);
+  --jm-color-text-readable: var(--jm-color-zinc-500);
+  --jm-color-text-link: var(--jm-color-zinc-800);
+  --jm-color-text-link-hover: var(--jm-color-zinc-600);
+  --jm-color-text-link-muted: var(--jm-color-zinc-500);
+  --jm-color-text-link-muted-hover: var(--jm-color-zinc-700);
+  --jm-color-text-selection: var(--jm-color-zinc-600);
+  --jm-color-border-default: var(--jm-color-zinc-200);
+  --jm-color-border-subtle: var(--jm-color-zinc-100);
+  --jm-color-status-healthy: var(--jm-color-green-healthy);
+  --jm-color-status-failed: var(--jm-color-red-500);
+  --jm-color-status-loading: var(--jm-color-surface-skeleton);
+  --jm-decoration-dotted-offset: 3.5px;
+  --jm-decoration-dotted-thickness: 8.5%;
+  --jm-tab-padding-inline: var(--jm-space-4-75);
+  --jm-tab-padding-block: var(--jm-space-1-25);
+  --jm-tab-indicator: var(--jm-color-zinc-200-70);
+  --jm-tab-radius: var(--jm-radius-full);
+  --jm-tab-transition-duration: var(--jm-duration-tab);
+  --jm-tab-transition-easing: var(--jm-ease-standard);
+  --jm-tab-active-scale: 0.95;
+
+  box-sizing: border-box;
+  background-color: var(--jm-color-surface-default);
+  color: var(--jm-color-text-default);
+  font-family: var(--jm-font-family);
+  font-size: var(--jm-font-size-body);
+  font-weight: var(--jm-font-weight-regular);
+  line-height: var(--jm-line-height-body);
+}
+
+.jm *,
+.jm *::before,
+.jm *::after {
+  box-sizing: inherit;
+}
+
+.jm :where(h1, h2, h3, h4, h5, h6, p, ul, ol) {
+  margin: 0;
+}
+
+.jm :where(h1, h2, h3, h4, h5, h6) {
+  color: var(--jm-color-text-strong);
+  font-weight: var(--jm-font-weight-medium);
+}
+
+.jm h1 {
+  font-size: var(--jm-font-size-heading-xl);
+  line-height: var(--jm-line-height-heading);
+}
+
+.jm h2 {
+  font-size: var(--jm-font-size-heading-lg);
+  line-height: var(--jm-line-height-heading);
+}
+
+.jm :where(h3, h4, h5, h6) {
+  font-size: var(--jm-font-size-body);
+  line-height: var(--jm-line-height-body);
+}
+
+.jm :where(a, button) {
+  font: inherit;
+}
+
+.jm :where(a) {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--jm-duration-link) var(--jm-ease-standard);
+}
+
+.jm :where(.jm-text-sm, small) {
+  font-size: var(--jm-font-size-sm);
+  line-height: var(--jm-line-height-sm);
+}
+
+.jm .jm-dotted {
+  color: var(--jm-color-text-emphasis);
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: var(--jm-decoration-dotted-thickness);
+  text-underline-offset: var(--jm-decoration-dotted-offset);
+}
+
+.jm-shell {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--jm-shell-max-width-mobile);
+  margin-inline: auto;
+  padding-inline: var(--jm-space-5);
+}
+
+@media (min-width: 640px) {
+  .jm-shell {
+    max-width: var(--jm-shell-max-width-sm);
+  }
+}
+
+@media (min-width: 768px) {
+  .jm-shell {
+    max-width: var(--jm-shell-max-width-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jm :where(a, button) {
+    transition-duration: 0ms;
+  }
+}
