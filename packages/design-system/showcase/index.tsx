@@ -332,7 +332,7 @@ function PageHeader({ title, description }: { title: string; description: string
   );
 }
 
-function TokenRow({ token }: { token: JMCatalogToken }) {
+function TokenRow({ token, current }: { token: JMCatalogToken; current?: boolean }) {
   const isColor = /--jm-(color-|surface-|text-|border-|status-|tab-indicator)/.test(token.name);
   const value = `var(${token.name})`;
   const sampleStyle = token.name.includes('radius')
@@ -357,7 +357,12 @@ function TokenRow({ token }: { token: JMCatalogToken }) {
             ? 'motion'
             : 'neutral';
   return (
-    <div className="token-row" data-token-name={token.name} id={token.name}>
+    <div
+      className="token-row"
+      aria-current={current ? 'location' : undefined}
+      data-token-name={token.name}
+      id={token.name}
+    >
       {isColor ? (
         <span
           aria-hidden="true"
@@ -496,7 +501,7 @@ function IntroductionPage() {
   );
 }
 
-function FoundationsPage() {
+function FoundationsPage({ selected }: { selected: string }) {
   const tokens = CATALOG.tokens ?? [];
   return (
     <Stack as="div" data-showcase-page="foundations" data-testid="foundations" gap="section">
@@ -522,7 +527,7 @@ function FoundationsPage() {
         {tokens.length ? (
           <div className="token-list">
             {tokens.map((token) => (
-              <TokenRow key={token.name} token={token} />
+              <TokenRow key={token.name} token={token} current={selected === token.name} />
             ))}
           </div>
         ) : (
@@ -1095,7 +1100,7 @@ function App() {
         <main inert={sidebarOpen} ref={pageRef} className="docs-content" tabIndex={-1}>
           <div className="docs-main" key={hash}>
             {page === 'introduction' && <IntroductionPage />}
-            {page === 'foundations' && <FoundationsPage />}
+            {page === 'foundations' && <FoundationsPage selected={hash.slice(1)} />}
             {page === 'components' && !detail && <ComponentsPage />}
             {page === 'curated' && <CuratedPage />}
             {detail && <ComponentDetailPage component={detail} />}

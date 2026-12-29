@@ -1239,7 +1239,7 @@ kbd {
   }
 }
 
-.token-row:target {
+.token-row[aria-current='location'] {
   background: var(--jm-color-surface-subtle);
   box-shadow: inset 2px 0 var(--jm-color-text-emphasis);
 }
