@@ -8,6 +8,6 @@
     "rootDir": ".",
     "types": ["node", "jest"]
   },
-  "include": ["build.mjs", "src/**/*"],
+  "include": ["build.mjs", "src/**/*", "showcase/**/*"],
   "exclude": ["dist", "node_modules"]
 }
