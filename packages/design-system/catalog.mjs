@@ -49,6 +49,7 @@ const PROP_DESCRIPTIONS = {
   position: 'Role held during the experience row.',
   projects: 'Caller-owned project rows or project work content.',
   role: 'Visible identity role or native status role.',
+  status: 'Selects the healthy, failed or loading indicator and its accessible label.',
   statuses: 'Status states rendered by the example.',
   start: 'Starting date or label for the item.',
   surface: 'JM surface role behind the stack.',
@@ -356,43 +357,14 @@ function propertyMetadata(model, type, defaults = new Map(), componentName = 'co
   const inheritedProps = allInheritedProps.filter((property) =>
     INHERITED_PROP_NAMES.has(property.name),
   );
-  const nativeElement = NATIVE_ELEMENTS[componentName] ?? 'selected semantic element';
-  const omittedNames = allInheritedProps
-    .filter((property) => !INHERITED_PROP_NAMES.has(property.name))
-    .map((property) => property.name);
-  const inheritedNotes = [
-    `Inherits ${allInheritedProps.length} native ${nativeElement} props; the catalog shows ${inheritedProps.length} common accessibility and interaction props plus ${omittedNames.length} additional native props.`,
-  ];
-  if (componentName === 'Stack') {
-    inheritedNotes.push(
-      'Stack forwards native props for the selected `as` element, while `className` and `style` remain intentionally omitted.',
-    );
-  }
-  return {
-    props: [
-      ...ownProps,
-      ...inheritedProps,
-      {
-        name: '[native props]',
-        type: `ComponentPropsWithoutRef<${nativeElement === 'selected semantic element' ? 'StackElement' : `'${nativeElement}'`}>`,
-        required: false,
-        description: inheritedNotes[0],
-        inherited: true,
-      },
-    ],
-    ownProps,
-    inheritedProps: [
-      ...inheritedProps,
-      {
-        name: '[native props]',
-        type: `ComponentPropsWithoutRef<${nativeElement === 'selected semantic element' ? 'StackElement' : `'${nativeElement}'`}>`,
-        required: false,
-        description: inheritedNotes[0],
-        inherited: true,
-      },
-    ],
-    inheritedNotes,
-  };
+  const nativeElement = NATIVE_ELEMENTS[componentName];
+  const inheritedNotes =
+    componentName === 'Stack'
+      ? ['Accepts native attributes for the selected element, except className and style.']
+      : nativeElement && allInheritedProps.length
+        ? [`Also accepts native <${nativeElement}> attributes such as id and aria-label.`]
+        : [];
+  return { props: [...ownProps, ...inheritedProps], ownProps, inheritedProps, inheritedNotes };
 }
 
 function componentProps(model, componentName) {
@@ -489,6 +461,7 @@ function tokenPurpose(name, value) {
     return `Semantic text role for ${name.replace('--jm-color-text-', '')} copy.`;
   if (name.includes('-color-border-'))
     return `Semantic border role for ${name.replace('--jm-color-border-', '')} separators.`;
+  if (name === '--jm-color-status-healthy') return 'Marks a service that is responding normally.';
   if (name.includes('-color-status-'))
     return `Semantic status role for ${name.replace('--jm-color-status-', '')} feedback.`;
   if (name.includes('-color-zinc-')) return 'Zinc palette primitive shared by JM semantic aliases.';

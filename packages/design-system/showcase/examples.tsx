@@ -31,7 +31,12 @@ export function LabSmallTextExample() {
 
 /* @jm-example LabLink */
 export function LabLinkExample() {
-  return <LabLink href="#curated">Personal Assistant</LabLink>;
+  return (
+    <Stack direction="row" gap="comfortable" wrap="wrap">
+      <LabLink href="#lab">Lab projects</LabLink>
+      <LabLink href="https://jakubmisilo.com">Portfolio</LabLink>
+    </Stack>
+  );
 }
 /* @jm-example:end LabLink */
 

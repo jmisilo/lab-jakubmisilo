@@ -33,7 +33,8 @@ const PAGE_IDS: readonly PageId[] = ['introduction', 'foundations', 'components'
 const PAGE_META: Record<PageId, { label: string; description: string }> = {
   introduction: {
     label: 'Introduction',
-    description: 'A practical reference for JM foundations, components and compositions.',
+    description:
+      'The colors, type, spacing and React components behind Lab JM and Jakub Misiło’s portfolio.',
   },
   foundations: {
     label: 'Foundations',
@@ -174,6 +175,7 @@ function componentHash(name: string) {
 
 function routeForHash(hash: string): Route {
   const normalized = hash.replace(/^#/, '').trim().toLowerCase();
+  if (normalized.startsWith('--jm-')) return 'foundations';
   if (normalized === 'top') return 'introduction';
   if (normalized === 'lab' || normalized === 'portfolio') return 'curated';
   if (PAGE_IDS.includes(normalized as PageId)) return normalized as PageId;
@@ -196,22 +198,13 @@ function sourceForExample(name: string) {
     .replace(/^\s*\n/, '')
     .replace(/\n\s*$/, '')
     .trim();
-  const importsEnd = examplesSource.indexOf('/* @jm-example');
-  const imports = importsEnd > -1 ? examplesSource.slice(0, importsEnd).trim() : '';
-  return imports ? `${imports}\n\n${example}` : example;
-}
-
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (character) => {
-    const entities: Record<string, string> = {
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#039;',
-    };
-    return entities[character] ?? character;
-  });
+  const names = CATALOG.components
+    .map((component) => component.name)
+    .filter((component) => new RegExp(`<${component}(?=[\\s./>])`).test(example));
+  const props = example.includes(': ExampleProps')
+    ? 'type ExampleProps = { avatarUrl?: string };\n\n'
+    : '';
+  return `import { ${names.join(', ')} } from '@labjm/design-system';\nimport '@labjm/design-system/styles.css';\n\n${props}${example}`;
 }
 
 function highlightLine(line: string) {
@@ -221,7 +214,7 @@ function highlightLine(line: string) {
   let cursor = 0;
   let match = tokenPattern.exec(line);
   while (match) {
-    if (match.index > cursor) parts.push(escapeHtml(line.slice(cursor, match.index)));
+    if (match.index > cursor) parts.push(line.slice(cursor, match.index));
     const token = match[0];
     const tokenClass =
       token.startsWith('//') || token.startsWith('/*')
@@ -233,13 +226,13 @@ function highlightLine(line: string) {
             : 'code-token--keyword';
     parts.push(
       <span className={`code-token ${tokenClass}`} key={`${match.index}-${token}`}>
-        {escapeHtml(token)}
+        {token}
       </span>,
     );
     cursor = match.index + token.length;
     match = tokenPattern.exec(line);
   }
-  if (cursor < line.length) parts.push(escapeHtml(line.slice(cursor)));
+  if (cursor < line.length) parts.push(line.slice(cursor));
   return parts;
 }
 
@@ -258,8 +251,11 @@ function CodeBlock({ source }: { source: string }) {
         textarea.style.opacity = '0';
         document.body.append(textarea);
         textarea.select();
-        if (!document.execCommand('copy')) throw new Error('Copy command was rejected.');
-        textarea.remove();
+        try {
+          if (!document.execCommand('copy')) throw new Error('Copy command was rejected.');
+        } finally {
+          textarea.remove();
+        }
       }
       setCopied(true);
       setCopyError(false);
@@ -275,7 +271,7 @@ function CodeBlock({ source }: { source: string }) {
       <div className="code-block__toolbar">
         <span>TypeScript / JSX</span>
         <span className="code-block__actions">
-          {copyError && <span role="alert">Copy failed; select the code manually.</span>}
+          {copyError && <span role="alert">Copy failed. Select the code manually.</span>}
           <button type="button" onClick={copySource}>
             {copied ? 'Copied' : 'Copy'}
           </button>
@@ -338,6 +334,16 @@ function PageHeader({ title, description }: { title: string; description: string
 
 function TokenRow({ token }: { token: JMCatalogToken }) {
   const isColor = /--jm-(color-|surface-|text-|border-|status-|tab-indicator)/.test(token.name);
+  const value = `var(${token.name})`;
+  const sampleStyle = token.name.includes('radius')
+    ? { borderRadius: value }
+    : token.name.includes('space-') || token.name.includes('padding-')
+      ? { width: value }
+      : token.name.includes('font-size')
+        ? { fontSize: value }
+        : token.name.includes('font-weight')
+          ? { fontWeight: value }
+          : undefined;
   const sampleKind =
     token.name.includes('space') || token.name.includes('padding')
       ? 'spacing'
@@ -351,7 +357,7 @@ function TokenRow({ token }: { token: JMCatalogToken }) {
             ? 'motion'
             : 'neutral';
   return (
-    <div className="token-row" data-token-name={token.name}>
+    <div className="token-row" data-token-name={token.name} id={token.name}>
       {isColor ? (
         <span
           aria-hidden="true"
@@ -359,7 +365,11 @@ function TokenRow({ token }: { token: JMCatalogToken }) {
           style={{ backgroundColor: `var(${token.name})` }}
         />
       ) : (
-        <span aria-hidden="true" className={`token-row__sample token-row__sample--${sampleKind}`} />
+        <span
+          aria-hidden="true"
+          style={sampleStyle}
+          className={`token-row__sample token-row__sample--${sampleKind}`}
+        />
       )}
       <div className="token-row__name">
         <code>{token.name}</code>
@@ -372,7 +382,7 @@ function TokenRow({ token }: { token: JMCatalogToken }) {
 }
 
 function PropsTable({ component }: { component: JMCatalogComponent }) {
-  const props = component.ownProps.length ? component.ownProps : component.props;
+  const props = component.ownProps;
   return (
     <>
       <div className="props-table-wrap">
@@ -452,12 +462,23 @@ function IntroductionPage() {
       <section className="prose-section intro-description">
         <h2>What is here</h2>
         <p>
-          Foundations list every token, Components show live states and source, and Curated keeps
-          the Lab and portfolio compositions together.
+          Explore the tokens in{' '}
+          <a className="jm-dotted" href="#foundations">
+            Foundations
+          </a>
+          , open a{' '}
+          <a className="jm-dotted" href="#components">
+            component
+          </a>{' '}
+          to see its live examples and props, or see how the two sites use them in{' '}
+          <a className="jm-dotted" href="#curated">
+            Curated
+          </a>
+          .
         </p>
         <p>
-          Everything in this reference is bundled locally. Use the sidebar or press <kbd>⌘ K</kbd> /{' '}
-          <kbd>Ctrl K</kbd> to find a token, component or composition.
+          Press <kbd>⌘ K</kbd> / <kbd>Ctrl K</kbd> to find a token or component. Each example
+          includes the code that renders it.
         </p>
       </section>
       <section className="prose-section">
@@ -750,7 +771,7 @@ function SearchDialog({
     })),
     ...CATALOG.tokens.map((token) => ({
       group: 'Foundations',
-      hash: '#foundations',
+      hash: '#' + token.name,
       label: token.name,
       meta: `${token.value} · ${token.purpose}`,
     })),
@@ -763,12 +784,20 @@ function SearchDialog({
   });
 
   useEffect(() => {
+    const trigger = document.activeElement;
     inputRef.current?.focus();
+    return () => {
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+    };
   }, []);
 
   useEffect(() => {
     setSelected(0);
   }, [query]);
+
+  useEffect(() => {
+    document.querySelector('.search-result.is-selected')?.scrollIntoView({ block: 'nearest' });
+  }, [selected]);
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'Escape') {
@@ -816,7 +845,7 @@ function SearchDialog({
                 key={`${result.group}-${result.label}-${result.hash}`}
                 type="button"
                 onClick={() => onSelect(result.hash)}
-                onMouseEnter={() => setSelected(index)}
+                onMouseMove={() => setSelected(index)}
               >
                 <span>
                   <strong>{result.label}</strong>
@@ -890,7 +919,12 @@ function Sidebar({
   const sidebarRef = useRef<HTMLElement>(null);
   const closeAfterNavigate = () => onClose();
   useEffect(() => {
-    if (open) sidebarRef.current?.focus();
+    if (!open) return;
+    const trigger = document.activeElement;
+    sidebarRef.current?.focus();
+    return () => {
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+    };
   }, [open]);
   return (
     <aside
@@ -987,28 +1021,29 @@ function MobileBar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => v
 }
 
 function App() {
-  const [route, setRoute] = useState<Route>(() => routeForHash(window.location.hash));
+  const [hash, setHash] = useState(window.location.hash);
+  const route = routeForHash(hash);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const pageRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const onHashChange = () => setRoute(routeForHash(window.location.hash));
+    const onHashChange = () => setHash(window.location.hash);
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
   useEffect(() => {
     pageRef.current?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    const anchor = window.location.hash.slice(1).toLowerCase();
-    if (anchor === 'lab' || anchor === 'portfolio') {
-      window.setTimeout(
-        () => document.getElementById(anchor)?.scrollIntoView({ block: 'start' }),
-        0,
-      );
-    }
-  }, [route]);
+    const anchor = hash.slice(1).toLowerCase();
+    const target = document.getElementById(anchor);
+    if (target)
+      target.scrollIntoView({
+        block: anchor.startsWith('--jm-') ? 'center' : 'start',
+        behavior: 'instant',
+      });
+    else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [hash]);
 
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -1033,35 +1068,40 @@ function App() {
 
   function selectSearchResult(hash: string) {
     setSearchOpen(false);
-    window.location.hash = hash;
+    setSidebarOpen(false);
+    if (window.location.hash === hash) {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'center' });
+    } else window.location.hash = hash;
   }
 
   return (
     <div className="jm docs-app">
-      <MobileBar onMenu={() => setSidebarOpen(true)} onSearch={() => setSearchOpen(true)} />
-      <Sidebar
-        onClose={() => setSidebarOpen(false)}
-        onSearch={() => setSearchOpen(true)}
-        open={sidebarOpen}
-        route={route}
-      />
-      {sidebarOpen && (
-        <button
-          aria-label="Close navigation"
-          className="sidebar-backdrop"
-          type="button"
-          onClick={() => setSidebarOpen(false)}
+      <div className="docs-layout" inert={searchOpen}>
+        <MobileBar onMenu={() => setSidebarOpen(true)} onSearch={() => setSearchOpen(true)} />
+        <Sidebar
+          onClose={() => setSidebarOpen(false)}
+          onSearch={() => setSearchOpen(true)}
+          open={sidebarOpen}
+          route={route}
         />
-      )}
-      <main ref={pageRef} className="docs-content" tabIndex={-1}>
-        <div className="docs-main">
-          {page === 'introduction' && <IntroductionPage />}
-          {page === 'foundations' && <FoundationsPage />}
-          {page === 'components' && !detail && <ComponentsPage />}
-          {page === 'curated' && <CuratedPage />}
-          {detail && <ComponentDetailPage component={detail} />}
-        </div>
-      </main>
+        {sidebarOpen && (
+          <button
+            aria-label="Close navigation"
+            className="sidebar-backdrop"
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+        <main inert={sidebarOpen} ref={pageRef} className="docs-content" tabIndex={-1}>
+          <div className="docs-main" key={hash}>
+            {page === 'introduction' && <IntroductionPage />}
+            {page === 'foundations' && <FoundationsPage />}
+            {page === 'components' && !detail && <ComponentsPage />}
+            {page === 'curated' && <CuratedPage />}
+            {detail && <ComponentDetailPage component={detail} />}
+          </div>
+        </main>
+      </div>
       {searchOpen && (
         <SearchDialog onClose={() => setSearchOpen(false)} onSelect={selectSearchResult} />
       )}
