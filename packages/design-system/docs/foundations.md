@@ -21,11 +21,11 @@ primitives. Product components should read semantic roles, not palette values.
 The two source layouts use the same 20 px inline gutter and max-width changes.
 `box-sizing: border-box` means the measured column includes its gutters.
 
-| Viewport      | `.jm-shell` max width |                         Content width at that viewport |
-| ------------- | --------------------: | -----------------------------------------------------: |
-| 0-639 px      |                480 px | viewport minus 40 px (390 px stays 390 px outer width) |
-| 640-767 px    |                560 px |                     max width, including 20 px gutters |
-| 768 px and up |                608 px |                        608 px, including 20 px gutters |
+| Viewport      | Max outer / inner width | Content width at that viewport                          |
+| ------------- | ----------------------: | ------------------------------------------------------- |
+| 0-639 px      |            480 / 440 px | viewport minus 40 px (390 / 350 px outer / inner)       |
+| 640-767 px    |            560 / 520 px | max 560 / 520 px outer / inner, including 20 px gutters |
+| 768 px and up |            608 / 568 px | max 608 / 568 px outer / inner, including 20 px gutters |
 
 These are the original `max-w-120`, `max-w-140` and `max-w-152` values. At
 390 px the measured outer column is 390 px; at 768 and 1280 px it is 608 px.
@@ -64,7 +64,7 @@ means at least 4.5:1 for normal text.
 | `text-link-muted-hover` (`zinc-700`) | `surface-default` (`white`) |        10.44:1 | AA; muted link hover                   |
 | `text-subtle` (`zinc-400`)           | `surface-default` (`white`) |         2.62:1 | Reference-only, not readable body text |
 | `text-readable` (`zinc-500`)         | `surface-default` (`white`) |         4.83:1 | Safe alternative for zinc-400 metadata |
-| `text-selection` (`zinc-600`)        | `surface-selection`         | approx. 6.78:1 | Selection foreground/background        |
+| `text-selection` (`zinc-600`)        | `surface-selection`         | approx. 5.92:1 | Selection foreground/background        |
 
 The source sites use `zinc-400` for low-emphasis metadata (ratio 2.62:1).
 Preserve it as `--jm-color-text-subtle` for visual parity, but use
@@ -95,10 +95,8 @@ new timings.
 
 - [Lab page source](../../../apps/web/src/app/page.tsx) and [Lab layout](../../../apps/web/src/app/layout.tsx)
 - [Lab status source](../../../apps/web/src/app/_components/api-status.tsx)
-- [Portfolio homepage source](https://github.com/jmisilo/portfolio-v2/blob/main/src/app/page.tsx)
-- [Portfolio experience source](https://github.com/jmisilo/portfolio-v2/blob/main/src/app/_components/experience.tsx)
-- [Captured Lab and portfolio measurements](../../../.factory/reference/comparison.md)
-- [Extracted Lab stylesheet](../../../.factory/lab.css) and [portfolio stylesheet](../../../.factory/portfolio.css)
+- [Portfolio homepage and experience](https://jakubmisilo.com/)
+- [Lab reference](https://lab.jakubmisilo.com/) and [portfolio reference](https://jakubmisilo.com/)
 
 The original deployed pages are [lab.jakubmisilo.com](https://lab.jakubmisilo.com/)
 and [jakubmisilo.com](https://jakubmisilo.com/). No route in either site is
