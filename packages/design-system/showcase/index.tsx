@@ -335,14 +335,30 @@ function PageHeader({ title, description }: { title: string; description: string
 }
 
 function TokenRow({ token }: { token: JMCatalogToken }) {
-  const isVisual = /color|surface|border|status|tab|text/.test(token.name);
+  const isColor = /--jm-(color-|surface-|text-|border-|status-|tab-indicator)/.test(token.name);
+  const sampleKind =
+    token.name.includes('space') || token.name.includes('padding')
+      ? 'spacing'
+      : token.name.includes('radius')
+        ? 'radius'
+        : token.name.includes('font') || token.name.includes('line-height')
+          ? 'type'
+          : token.name.includes('duration') ||
+              token.name.includes('ease') ||
+              token.name.includes('transition')
+            ? 'motion'
+            : 'neutral';
   return (
     <div className="token-row" data-token-name={token.name}>
-      <span
-        aria-hidden="true"
-        className={`token-row__swatch${isVisual ? '' : 'token-row__swatch--neutral'}`}
-        style={isVisual ? { backgroundColor: `var(${token.name})` } : undefined}
-      />
+      {isColor ? (
+        <span
+          aria-hidden="true"
+          className="token-row__swatch"
+          style={{ backgroundColor: `var(${token.name})` }}
+        />
+      ) : (
+        <span aria-hidden="true" className={`token-row__sample token-row__sample--${sampleKind}`} />
+      )}
       <div className="token-row__name">
         <code>{token.name}</code>
         <span>{token.semantic ? 'semantic' : 'primitive'}</span>
@@ -488,7 +504,7 @@ function IntroductionPage() {
 function FoundationsPage() {
   const tokens = CATALOG.tokens ?? [];
   return (
-    <Stack as="div" data-showcase-page="foundations" gap="section">
+    <Stack as="div" data-showcase-page="foundations" data-testid="foundations" gap="section">
       <PageHeader title="Foundations" description={PAGE_META.foundations.description} />
       <section className="prose-section">
         <h2>Semantic choices first</h2>
@@ -681,14 +697,13 @@ function CuratedPage() {
             <h2>Lab JM</h2>
             <p>Projects, destinations, notes and named API status states.</p>
           </div>
-          <code>data-testid="lab-example"</code>
         </div>
-        <div className="curated-surface">
+        <div className="jm-shell curated-surface">
           <LabExample
             id="lab-example"
             intro={
               <>
-                Place to experiment. <LabLink href="#curated">My portfolio</LabLink>
+                Place to experiment. <LabLink href="#portfolio">My portfolio</LabLink>
               </>
             }
             projects={LAB_PROJECTS}
@@ -703,9 +718,8 @@ function CuratedPage() {
             <h2>Jakub Misiło</h2>
             <p>Profile, slash-separated links, experience and work tabs.</p>
           </div>
-          <code>data-testid="portfolio-example"</code>
         </div>
-        <div className="curated-surface curated-surface--portfolio">
+        <div className="jm-shell curated-surface curated-surface--portfolio">
           <PortfolioProfile avatarUrl={avatarUrl} name="Jakub Misiło" role="Product Engineer">
             <p>
               I&apos;m a <span className="jm-dotted">product engineer</span> building AI-powered

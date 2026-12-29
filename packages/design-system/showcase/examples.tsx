@@ -80,7 +80,7 @@ export function LabExampleExample() {
     <LabExample
       intro={
         <>
-          Place to experiment. <LabLink href="#curated">My portfolio</LabLink>
+          Place to experiment. <LabLink href="#portfolio">My portfolio</LabLink>
         </>
       }
       projects={[
@@ -172,7 +172,7 @@ export function PortfolioWorkTabsExample() {
       blog={
         <Stack as="ul" gap="compact">
           <li>
-            <a className="jm-dotted" href="#curated">
+            <a className="jm-dotted" href="#portfolio">
               Attention to Detail
             </a>
             <span>Jan 2026</span>

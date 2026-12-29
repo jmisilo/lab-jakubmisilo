@@ -229,7 +229,7 @@ kbd {
 
 .prose-section h2,
 .token-section h2,
-.curated-section h2 {
+.curated-section > .section-heading-row h2 {
   color: var(--jm-color-text-strong);
   font-size: 20px;
   font-weight: 500;
@@ -239,7 +239,7 @@ kbd {
 
 .prose-section p,
 .token-section p,
-.curated-section p {
+.curated-section > .section-heading-row p {
   max-width: 75ch;
   color: var(--jm-color-text-readable);
   font-size: 14px;
@@ -571,13 +571,47 @@ kbd {
   border-radius: 5px;
 }
 
-.token-row__swatch--neutral {
-  background: linear-gradient(
-    135deg,
-    var(--jm-color-surface-subtle) 0 45%,
-    var(--jm-color-border-default) 45% 55%,
-    var(--jm-color-surface-default) 55%
-  );
+.token-row__sample {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+.token-row__sample--spacing::before {
+  position: absolute;
+  top: 9px;
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--jm-color-text-emphasis);
+  content: '';
+}
+
+.token-row__sample--radius {
+  border: 1px solid var(--jm-color-text-emphasis);
+  border-radius: 6px;
+}
+
+.token-row__sample--type::before {
+  color: var(--jm-color-text-emphasis);
+  content: 'Aa';
+  font-size: 13px;
+  line-height: 22px;
+}
+
+.token-row__sample--motion::before {
+  position: absolute;
+  top: 10px;
+  width: 18px;
+  height: 2px;
+  background: var(--jm-color-text-subtle);
+  content: '';
+}
+
+.token-row__sample--neutral {
+  border: 1px dashed var(--jm-color-border-default);
+  border-radius: 4px;
 }
 
 .token-row__name {
