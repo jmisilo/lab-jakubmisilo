@@ -19,7 +19,7 @@ App runs at `http://localhost:3000`. Requires the API (`apps/api`) running at `h
 ## Stack
 
 - [Next.js](https://nextjs.org) 16
-- [StyleX](https://stylexjs.com) with [JM design tokens](../../packages/design-system/src/tokens.css)
+- [StyleX](https://stylexjs.com) with [JM design tokens](../../packages/styles/src/tokens.css)
 - [Vercel AI SDK](https://sdk.vercel.ai) — streaming UI
 - [Motion](https://motion.dev) — animations
 

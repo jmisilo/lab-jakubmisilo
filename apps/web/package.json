@@ -14,7 +14,7 @@
     "@ai-sdk/react": "4.0.20",
     "@labjm/ai": "workspace:^",
     "@labjm/api": "workspace:^",
-    "@labjm/design-system": "workspace:*",
+    "@labjm/styles": "workspace:*",
     "@labjm/types": "workspace:*",
     "@labjm/utilities": "workspace:*",
     "@stylexjs/stylex": "0.19.2",

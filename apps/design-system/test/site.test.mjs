@@ -5,7 +5,22 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
+import { readRegistry } from '@labjm/styles/catalog';
+
 import { buildSite } from '../build.mjs';
+
+test('documented imports resolve to the shared styles package', () => {
+  const registry = readRegistry();
+  assert.equal(import.meta.resolve(registry.name), import.meta.resolve('@labjm/styles'));
+  assert.equal(
+    import.meta.resolve(registry.exports.styles.import),
+    import.meta.resolve('@labjm/styles/styles.css'),
+  );
+  assert.equal(
+    import.meta.resolve(registry.exports.tokens.import),
+    import.meta.resolve('@labjm/styles/tokens.css'),
+  );
+});
 
 test('the published directory contains the reference and every local asset', async (t) => {
   const directory = mkdtempSync(join(tmpdir(), 'jm-reference-'));

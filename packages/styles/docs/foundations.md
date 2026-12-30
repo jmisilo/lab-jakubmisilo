@@ -5,7 +5,7 @@ portfolio homepage. It is intentionally scoped: add `jm` to the composition
 root and `jm-shell` to the centered content column.
 
 ```tsx
-import '@labjm/design-system/tokens.css';
+import '@labjm/styles/tokens.css';
 
 <main className="jm">
   <div className="jm-shell">...</div>

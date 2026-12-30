@@ -1,5 +1,5 @@
 @import './reset.css' layer(reset);
-@import '@labjm/design-system/tokens.css' layer(jm);
+@import '@labjm/styles/tokens.css' layer(jm);
 @import './markdown.css' layer(markdown);
 
 ::selection {

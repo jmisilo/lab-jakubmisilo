@@ -13,13 +13,13 @@ import {
   PortfolioProfile,
   PortfolioWorkTabs,
   Stack,
-} from '@labjm/design-system';
+} from '@labjm/styles';
 
 import * as Examples from './examples';
 import examplesSource from './examples.tsx?raw';
 import avatarUrl from './personal-image.webp';
 
-import '@labjm/design-system/styles.css';
+import '@labjm/styles/styles.css';
 import './showcase.css';
 
 type PageId = 'introduction' | 'foundations' | 'components' | 'curated';
@@ -203,7 +203,7 @@ function sourceForExample(name: string) {
   const props = example.includes(': ExampleProps')
     ? 'type ExampleProps = { avatarUrl?: string };\n\n'
     : '';
-  return `import { ${names.join(', ')} } from '@labjm/design-system';\nimport '@labjm/design-system/styles.css';\n\n${props}${example}`;
+  return `import { ${names.join(', ')} } from '${CATALOG.name}';\nimport '${CATALOG.exports.styles.import}';\n\n${props}${example}`;
 }
 
 function highlightLine(line: string) {
@@ -486,7 +486,7 @@ function IntroductionPage() {
         </p>
       </section>
       <section className="prose-section">
-        <h2>Rendered from @labjm/design-system</h2>
+        <h2>Rendered from {CATALOG.name}</h2>
         <ExampleFrame label="LabStatus · live states" source={sourceForExample('LabStatus')}>
           <Examples.LabStatusExample />
         </ExampleFrame>

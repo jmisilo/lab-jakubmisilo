@@ -1,6 +1,6 @@
-# JM design system
+# JM shared styles
 
-`@labjm/design-system` is a reusable React and CSS layer derived from the Lab
+`@labjm/styles` is a reusable React and CSS layer derived from the Lab
 index and the portfolio homepage. It keeps their visual language in one place:
 Inter Display, zinc color roles, a 20 px shell gutter, dotted links, compact
 status feedback, and accessible portfolio work tabs.
@@ -25,9 +25,9 @@ import {
   PortfolioProfile,
   PortfolioWorkTabs,
   Stack,
-} from '@labjm/design-system';
+} from '@labjm/styles';
 
-import '@labjm/design-system/styles.css';
+import '@labjm/styles/styles.css';
 
 export function Page() {
   return (
@@ -70,7 +70,7 @@ Use the token-only entry when a host needs the foundation without component
 rules:
 
 ```tsx
-import '@labjm/design-system/tokens.css';
+import '@labjm/styles/tokens.css';
 ```
 
 The public CSS entry includes the token, Lab, portfolio, and Stack styles. Do not copy
@@ -87,13 +87,13 @@ The [standalone reference](../../apps/design-system/README.md) owns the site
 build and hosting configuration. From the repository root, run
 
 ```sh
-pnpm --filter @labjm/design-system-app dev
-pnpm --filter @labjm/design-system-app build
+pnpm --filter @labjm/design-system dev
+pnpm --filter @labjm/design-system build
 ```
 
 The app writes `apps/design-system/dist/`. Building the shared package alone
 typechecks its source and validates the registry. The Node-only
-`@labjm/design-system/catalog` entry generates the app's reference data at
+`@labjm/styles/catalog` entry generates the app's reference data at
 build time.
 
 ## Public exports
@@ -113,10 +113,10 @@ member of `LabStatus` and is equivalent to `LabStatusSkeleton`.
 
 The CSS exports are:
 
-| Import                            | Use                                                                 |
-| --------------------------------- | ------------------------------------------------------------------- |
-| `@labjm/design-system/styles.css` | Tokens plus Lab, portfolio, and Stack component styles              |
-| `@labjm/design-system/tokens.css` | Foundation tokens, font faces, `.jm`, `.jm-shell`, and `.jm-dotted` |
+| Import                     | Use                                                                 |
+| -------------------------- | ------------------------------------------------------------------- |
+| `@labjm/styles/styles.css` | Tokens plus Lab, portfolio, and Stack component styles              |
+| `@labjm/styles/tokens.css` | Foundation tokens, font faces, `.jm`, `.jm-shell`, and `.jm-dotted` |
 
 ## Composition guidance
 

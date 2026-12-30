@@ -13,7 +13,7 @@ import {
   PortfolioProfile,
   PortfolioWorkTabs,
   Stack,
-} from '@labjm/design-system';
+} from '@labjm/styles';
 
 type ExampleProps = { avatarUrl?: string };
 

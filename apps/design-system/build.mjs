@@ -4,11 +4,11 @@ import { fileURLToPath } from 'node:url';
 
 import { build, context } from 'esbuild';
 
-import { assertCatalog, deriveCatalog, readRegistry } from '@labjm/design-system/catalog';
+import { assertCatalog, deriveCatalog, readRegistry } from '@labjm/styles/catalog';
 
 const root = import.meta.dirname;
 const publicDir = join(root, 'public');
-const packageRoot = dirname(fileURLToPath(import.meta.resolve('@labjm/design-system/catalog')));
+const packageRoot = dirname(fileURLToPath(import.meta.resolve('@labjm/styles/catalog')));
 
 const options = {
   absWorkingDir: root,

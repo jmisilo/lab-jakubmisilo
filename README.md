@@ -67,12 +67,12 @@ curl http://localhost:8080/health
 
 ## Design system
 
-The [reference app](./apps/design-system/README.md) can be built and hosted
-independently. Lab and the reference app share the [React components, fonts
-and styles](./packages/design-system/README.md).
+The [`@labjm/design-system` app](./apps/design-system/README.md) can be built and hosted
+independently. It shares tokens, fonts and reusable components with Lab through
+[`@labjm/styles`](./packages/styles/README.md).
 
 ```sh
-pnpm --filter @labjm/design-system-app build
+pnpm --filter @labjm/design-system build
 ```
 
 Publish `apps/design-system/dist/` on a static host.

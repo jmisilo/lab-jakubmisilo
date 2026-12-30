@@ -1,7 +1,7 @@
 # JM design system app
 
 This workspace owns the reference site, navigation, examples and search. Both
-this app and [Lab](../web/README.md) consume the [shared design system](../../packages/design-system/README.md).
+this app and [Lab](../web/README.md) use [`@labjm/styles`](../../packages/styles/README.md).
 Edit the package for tokens, fonts and reusable components. Edit
 [the examples](./src/examples.tsx) for the previews and their copyable source.
 
@@ -11,7 +11,7 @@ From the repository root with Node 24 and pnpm 10 installed, run
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --filter @labjm/design-system-app dev
+pnpm --filter @labjm/design-system dev
 ```
 
 Open [the local app](http://127.0.0.1:3001). Set `PORT` to use a different port.
@@ -23,7 +23,7 @@ running Lab server.
 Build from the repository root and publish only `apps/design-system/dist/`.
 
 ```sh
-pnpm --filter @labjm/design-system-app build
+pnpm --filter @labjm/design-system build
 ```
 
 For a separate Vercel project, use `apps/design-system` as its root directory
@@ -40,9 +40,9 @@ can be cached across visits.
 ## Checks
 
 ```sh
-pnpm --filter @labjm/design-system-app... typecheck
-pnpm --filter @labjm/design-system-app... test
-pnpm --filter @labjm/design-system-app... lint
+pnpm --filter @labjm/design-system... typecheck
+pnpm --filter @labjm/design-system... test
+pnpm --filter @labjm/design-system... lint
 ```
 
 The build reads the package's public catalog entry to derive props and token
