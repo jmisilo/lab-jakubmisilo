@@ -54,20 +54,7 @@ interface JMCatalog {
   verification: Record<string, unknown>;
 }
 
-/** Source-derived component and token data injected by the showcase build. */
-declare const __JM_CATALOG__: JMCatalog;
-
-declare module '*.tsx?raw' {
-  const source: string;
-  export default source;
-}
-
-declare module '*.ts?raw' {
-  const source: string;
-  export default source;
-}
-
-declare module '*?raw' {
-  const source: string;
-  export default source;
+declare module 'virtual:jm-catalog' {
+  const catalog: JMCatalog;
+  export default catalog;
 }

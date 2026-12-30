@@ -2,8 +2,7 @@
 
 @font-face {
   font-family: 'Inter Display';
-  src: url('../../../apps/web/src/app/_utils/fonts/inter-display/InterDisplay-Regular.woff2')
-    format('woff2');
+  src: url('./fonts/InterDisplay-Regular.woff2') format('woff2');
   font-display: swap;
   font-style: normal;
   font-weight: 400;
@@ -11,8 +10,7 @@
 
 @font-face {
   font-family: 'Inter Display';
-  src: url('../../../apps/web/src/app/_utils/fonts/inter-display/InterDisplay-Medium.woff2')
-    format('woff2');
+  src: url('./fonts/InterDisplay-Medium.woff2') format('woff2');
   font-display: swap;
   font-style: normal;
   font-weight: 500;
@@ -20,8 +18,7 @@
 
 @font-face {
   font-family: 'Inter Display';
-  src: url('../../../apps/web/src/app/_utils/fonts/inter-display/InterDisplay-Italic.woff2')
-    format('woff2');
+  src: url('./fonts/InterDisplay-Italic.woff2') format('woff2');
   font-display: swap;
   font-style: italic;
   font-weight: 400;

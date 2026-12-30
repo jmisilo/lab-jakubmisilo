@@ -3,7 +3,6 @@ import type { FC, PropsWithChildren } from 'react';
 
 import * as stylex from '@stylexjs/stylex';
 import { Analytics } from '@vercel/analytics/next';
-import localFont from 'next/font/local';
 import { Suspense } from 'react';
 
 import { url } from '@labjm/utilities/url-composer';
@@ -19,28 +18,6 @@ export const metadata: Metadata = {
   authors: [{ name: 'Jakub Misilo', url: 'https://jakubmisilo.com' }],
   metadataBase: new URL(url.origin),
 };
-
-const interDisplay = localFont({
-  src: [
-    {
-      path: './_utils/fonts/inter-display/InterDisplay-Regular.woff2',
-      weight: '400',
-      style: 'normal',
-    },
-    {
-      path: './_utils/fonts/inter-display/InterDisplay-Medium.woff2',
-      weight: '500',
-      style: 'normal',
-    },
-    {
-      path: './_utils/fonts/inter-display/InterDisplay-Italic.woff2',
-      weight: '400',
-      style: 'italic',
-    },
-  ],
-  display: 'swap',
-  variable: '--font-inter-display',
-});
 
 const styles = stylex.create({
   body: {
@@ -70,9 +47,7 @@ const RootLayout: FC<PropsWithChildren> = async ({ children }) => {
         </head>
       )}
 
-      <body
-        className={`${interDisplay.className} ${interDisplay.variable} ${stylex.props(styles.body).className}`}
-      >
+      <body {...stylex.props(styles.body)}>
         <div {...stylex.props(styles.main)}>{children}</div>
 
         <div {...stylex.props(pageStyles.shell, styles.footer)}>

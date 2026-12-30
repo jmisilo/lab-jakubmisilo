@@ -2,6 +2,7 @@ import type { ComponentType, KeyboardEvent, ReactNode } from 'react';
 
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import CATALOG from 'virtual:jm-catalog';
 
 import {
   LabExample,
@@ -24,7 +25,7 @@ import './showcase.css';
 type PageId = 'introduction' | 'foundations' | 'components' | 'curated';
 type Route = PageId | { kind: 'component'; name: string };
 type ExampleProps = { avatarUrl?: string };
-type JMCatalog = typeof __JM_CATALOG__;
+
 type JMCatalogComponent = JMCatalog['components'][number];
 type JMCatalogToken = JMCatalog['tokens'][number];
 
@@ -159,8 +160,6 @@ const BLOG_POSTS = [
     href: 'https://jakubmisilo.com/blog/attention-to-detail',
   },
 ] as const;
-
-const CATALOG: JMCatalog = __JM_CATALOG__;
 
 function slugify(value: string) {
   return value
@@ -621,7 +620,7 @@ function ComponentDetailPage({ component }: { component: JMCatalogComponent }) {
           <div>
             <h2 id="live-example-heading">Live example</h2>
             <p>
-              Rendered from <code>showcase/examples.tsx</code>.
+              Rendered from <code>apps/design-system/src/examples.tsx</code>.
             </p>
           </div>
         </div>

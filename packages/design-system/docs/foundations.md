@@ -32,9 +32,8 @@ These are the original `max-w-120`, `max-w-140` and `max-w-152` values. At
 
 ## Type
 
-The `@font-face` declarations point at the existing Inter Display files in
-`apps/web/src/app/_utils/fonts/inter-display/`. They bundle with the package
-build and provide the same three shipped faces as both sites.
+The token stylesheet loads Inter Display from the shared [font directory](../src/fonts/).
+Lab and the design system app each bundle these three faces for local serving.
 
 | Role            | Size / line height            | Weight / style                                       |
 | --------------- | ----------------------------- | ---------------------------------------------------- |

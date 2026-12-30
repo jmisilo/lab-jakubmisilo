@@ -1,0 +1,26 @@
+{
+  "name": "@labjm/design-system-app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node build.mjs --dev",
+    "build": "tsc --noEmit && node build.mjs",
+    "lint": "prettier --check . --ignore-path ../../.gitignore",
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@labjm/design-system": "workspace:*",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "devDependencies": {
+    "@labjm/typescript-config": "workspace:*",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "esbuild": "0.28.2",
+    "prettier": "3.8.4",
+    "typescript": "6.0.3"
+  }
+}
