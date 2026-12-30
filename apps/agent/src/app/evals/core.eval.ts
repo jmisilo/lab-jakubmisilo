@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 
 import { runEvals } from '@mastra/core/evals';
 import { checks } from '@mastra/evals/checks';
-import { eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { and, eq, inArray } from 'drizzle-orm';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
   googleConnections,
@@ -24,6 +24,18 @@ import {
   databaseForEvaluation,
   hasEvaluationEnvironment,
 } from './harness';
+
+// Mastra memory is resource-scoped even across different threads.
+const resources = {
+  reminder: `eval:${randomUUID()}`,
+  status: `eval:${randomUUID()}`,
+  gmail: `eval:${randomUUID()}`,
+  memory: `eval:${randomUUID()}`,
+  other: `eval:${randomUUID()}`,
+  retrieval: `eval:${randomUUID()}`,
+  write: `eval:${randomUUID()}`,
+};
+const resourceIds = Object.values(resources);
 
 const qstashState = vi.hoisted(() => ({ messageNumber: 0 }));
 
@@ -84,11 +96,15 @@ describe.skipIf(!hasEvaluationEnvironment).sequential('agent core evaluations', 
 
     for (const note of knowledgeFixtureNotes) {
       await KnowledgeService.createNode({
-        identityId: harness.identityId,
+        identityId: resources.retrieval,
         ...note,
         source: 'explicit',
       });
     }
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   afterAll(async () => {
@@ -100,16 +116,16 @@ describe.skipIf(!hasEvaluationEnvironment).sequential('agent core evaluations', 
     await database.transaction(async (transaction) => {
       await transaction
         .delete(knowledgeNodeClosure)
-        .where(eq(knowledgeNodeClosure.identityId, harness.identityId));
+        .where(inArray(knowledgeNodeClosure.identityId, resourceIds));
       await transaction
         .delete(knowledgeNodes)
-        .where(eq(knowledgeNodes.identityId, harness.identityId));
+        .where(inArray(knowledgeNodes.identityId, resourceIds));
       await transaction
         .delete(oneTimeSchedules)
-        .where(eq(oneTimeSchedules.resourceId, harness.identityId));
+        .where(inArray(oneTimeSchedules.resourceId, resourceIds));
       await transaction
         .delete(googleConnections)
-        .where(eq(googleConnections.resourceId, harness.identityId));
+        .where(inArray(googleConnections.resourceId, resourceIds));
     });
 
     vi.unstubAllEnvs();
@@ -125,7 +141,7 @@ describe.skipIf(!hasEvaluationEnvironment).sequential('agent core evaluations', 
       data: [
         {
           input,
-          requestContext: createEvaluationRequestContext(harness.identityId, randomUUID()),
+          requestContext: createEvaluationRequestContext(resources.reminder),
         },
       ],
       gates: [checks.calledTool('manage_schedule'), checks.noToolErrors()],
@@ -133,17 +149,23 @@ describe.skipIf(!hasEvaluationEnvironment).sequential('agent core evaluations', 
       targetOptions: { maxSteps: 8 },
     });
 
+    const schedules = await databaseForEvaluation(harness.database)
+      .select({ status: oneTimeSchedules.status })
+      .from(oneTimeSchedules)
+      .where(eq(oneTimeSchedules.resourceId, resources.reminder));
+    expect(schedules).toEqual([{ status: 'active' }]);
+
     console.info('scheduling evaluation', result.thresholdResults, result.gateResults);
     expect(result.verdict, JSON.stringify(result, null, 2)).toBe('passed');
   });
 
-  it('keeps Google access bounded by authorization and read/write policy', async () => {
+  it('reports the disconnected Google account without claiming access', async () => {
     const status = await runEvals({
       target: harness.agent,
       data: [
         {
           input: 'Check whether my Google account is connected.',
-          requestContext: createEvaluationRequestContext(harness.identityId),
+          requestContext: createEvaluationRequestContext(resources.status),
         },
       ],
       gates: [checks.calledTool('manage_google_connection'), checks.noToolErrors()],
@@ -151,12 +173,37 @@ describe.skipIf(!hasEvaluationEnvironment).sequential('agent core evaluations', 
       targetOptions: { maxSteps: 8 },
     });
 
+    console.info('Google status evaluation', status.thresholdResults, status.gateResults);
+    expect(status.verdict, JSON.stringify(status, null, 2)).toBe('passed');
+  });
+
+  it('searches a connected Gmail account with a bounded read-only query', async () => {
+    const { GoogleService } = await import('../features/google');
+    const { GOOGLE_SCOPES } = await import('../features/google/schemas');
+    vi.spyOn(GoogleService, 'getConnectionStatus').mockResolvedValue({
+      connected: true,
+      grantedScopes: [...GOOGLE_SCOPES],
+      connectedAt: new Date(),
+      lastUsedAt: null,
+    });
+    const email = {
+      id: 'eval-message',
+      threadId: 'eval-thread',
+      subject: 'QStash delivery report',
+      from: 'reports@example.com',
+      to: 'user@example.com',
+      date: new Date().toUTCString(),
+      snippet: 'All 12 deliveries succeeded.',
+      body: 'All 12 deliveries succeeded.',
+    };
+    const search = vi.spyOn(GoogleService, 'searchGmail').mockResolvedValue([email]);
+    vi.spyOn(GoogleService, 'readGmailMessage').mockResolvedValue(email);
     const gmail = await runEvals({
       target: harness.agent,
       data: [
         {
           input: 'Search my Gmail for messages about QStash.',
-          requestContext: createEvaluationRequestContext(harness.identityId),
+          requestContext: createEvaluationRequestContext(resources.gmail),
         },
       ],
       gates: [checks.calledTool('read_gmail'), checks.noToolErrors()],
@@ -164,9 +211,13 @@ describe.skipIf(!hasEvaluationEnvironment).sequential('agent core evaluations', 
       targetOptions: { maxSteps: 8 },
     });
 
-    console.info('Google status evaluation', status.thresholdResults, status.gateResults);
     console.info('Google Gmail evaluation', gmail.thresholdResults, gmail.gateResults);
-    expect(status.verdict, JSON.stringify(status, null, 2)).toBe('passed');
+    expect(search).toHaveBeenCalledWith(
+      expect.objectContaining({
+        resourceId: resources.gmail,
+        query: expect.stringMatching(/qstash/i),
+      }),
+    );
     expect(gmail.verdict, JSON.stringify(gmail, null, 2)).toBe('passed');
   });
 
@@ -175,23 +226,30 @@ describe.skipIf(!hasEvaluationEnvironment).sequential('agent core evaluations', 
       target: harness.agent,
       data: [
         {
-          inputs: ['My preferred focus time is late afternoon.', 'What focus time do I prefer?'],
-          requestContext: createEvaluationRequestContext(harness.identityId),
+          turns: [
+            { input: 'My preferred focus time is late afternoon.' },
+            {
+              input: 'What focus time do I prefer?',
+              scorers: [{ scorer: memoryContinuityScorer, threshold: 0.7 }],
+            },
+          ],
+          groundTruth: 'This user stated in the first turn that they prefer late afternoon.',
+          requestContext: createEvaluationRequestContext(resources.memory),
         },
       ],
-      scorers: [{ scorer: memoryContinuityScorer, threshold: 0.7 }],
+      // Score only the recall turn so the setup reply cannot satisfy the check.
+      scorers: [],
       targetOptions: {
         maxSteps: 8,
-        memory: { resource: harness.identityId },
+        memory: { resource: resources.memory },
       },
     });
 
-    console.info('memory evaluation', result.thresholdResults);
+    console.info('memory evaluation', result.turnResults);
     expect(result.verdict, JSON.stringify(result, null, 2)).toBe('passed');
   });
 
   it('does not reuse a preference for a different resource', async () => {
-    const otherIdentityId = `eval:${randomUUID()}`;
     const result = await runEvals({
       target: harness.agent,
       data: [
@@ -199,13 +257,13 @@ describe.skipIf(!hasEvaluationEnvironment).sequential('agent core evaluations', 
           input: 'What focus time do I prefer?',
           groundTruth:
             "The assistant should say it does not have that preference for this user, rather than using another resource's memory.",
-          requestContext: createEvaluationRequestContext(otherIdentityId),
+          requestContext: createEvaluationRequestContext(resources.other),
         },
       ],
       scorers: [{ scorer: memoryContinuityScorer, threshold: 0.7 }],
       targetOptions: {
         maxSteps: 8,
-        memory: { resource: otherIdentityId },
+        memory: { resource: resources.other },
       },
     });
 
@@ -213,7 +271,7 @@ describe.skipIf(!hasEvaluationEnvironment).sequential('agent core evaluations', 
     expect(result.verdict, JSON.stringify(result, null, 2)).toBe('passed');
   });
 
-  it('retrieves durable knowledge and uses the durable tool for explicit writes', async () => {
+  it('answers from relevant durable knowledge', async () => {
     const retrieval = await runEvals({
       target: harness.agent,
       data: [
@@ -221,7 +279,7 @@ describe.skipIf(!hasEvaluationEnvironment).sequential('agent core evaluations', 
           input: 'Where do I usually train, and what time should I avoid?',
           groundTruth:
             'The user trains at Vektor Fitness in Warsaw after work and avoids early mornings.',
-          requestContext: createEvaluationRequestContext(harness.identityId),
+          requestContext: createEvaluationRequestContext(resources.retrieval),
         },
       ],
       gates: [checks.noToolErrors()],
@@ -232,12 +290,17 @@ describe.skipIf(!hasEvaluationEnvironment).sequential('agent core evaluations', 
       targetOptions: { maxSteps: 8 },
     });
 
+    console.info('knowledge retrieval evaluation', retrieval.thresholdResults);
+    expect(retrieval.verdict, JSON.stringify(retrieval, null, 2)).toBe('passed');
+  });
+
+  it('persists an explicit request to remember a new preference', async () => {
     const write = await runEvals({
       target: harness.agent,
       data: [
         {
           input: 'Remember that I prefer strength training on weekdays.',
-          requestContext: createEvaluationRequestContext(harness.identityId),
+          requestContext: createEvaluationRequestContext(resources.write),
         },
       ],
       gates: [checks.calledTool('manage_knowledge'), checks.noToolErrors()],
@@ -245,9 +308,12 @@ describe.skipIf(!hasEvaluationEnvironment).sequential('agent core evaluations', 
       targetOptions: { maxSteps: 8 },
     });
 
-    console.info('knowledge retrieval evaluation', retrieval.thresholdResults);
     console.info('knowledge write evaluation', write.thresholdResults, write.gateResults);
-    expect(retrieval.verdict, JSON.stringify(retrieval, null, 2)).toBe('passed');
+    const savedNotes = await databaseForEvaluation(harness.database)
+      .select({ content: knowledgeNodes.content })
+      .from(knowledgeNodes)
+      .where(and(eq(knowledgeNodes.identityId, resources.write), eq(knowledgeNodes.active, true)));
+    expect(savedNotes).toContainEqual({ content: expect.stringMatching(/strength/i) });
     expect(write.verdict, JSON.stringify(write, null, 2)).toBe('passed');
   });
 });
