@@ -1,0 +1,132 @@
+/* Streamdown owns this markup. Target its public attributes so streamed blocks
+   and controls work without scanning or relying on the package's class names. */
+[data-markdown] {
+  overflow-wrap: anywhere;
+}
+
+[data-streamdown='link'] {
+  font-weight: var(--jm-font-weight-medium);
+  text-decoration: underline;
+}
+
+[data-streamdown='blockquote'] {
+  font-style: italic;
+}
+
+[data-streamdown='list-item'] {
+  text-align: left;
+}
+
+[data-streamdown='horizontal-rule'] {
+  border-top: 1px solid var(--jm-color-border-default);
+}
+
+[data-streamdown='code-block'],
+[data-streamdown='table-wrapper'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jm-space-2);
+  padding: var(--jm-space-2);
+  border-width: 1px;
+}
+
+[data-streamdown='code-block-header'],
+[data-streamdown='code-block-header'] + div,
+[data-streamdown='code-block-actions'],
+[data-streamdown='table-wrapper'] > div:has(button) {
+  display: flex;
+  align-items: center;
+}
+
+[data-streamdown='code-block-header'] {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+[data-streamdown='code-block-actions'] {
+  gap: var(--jm-space-2);
+  border-width: 1px;
+}
+
+[data-streamdown='code-block-body'],
+[data-streamdown='table-wrapper'] > div:has(> table) {
+  border-width: 1px;
+  overflow: auto;
+}
+
+[data-streamdown='code-block-body'] code > span {
+  display: block;
+}
+
+[data-streamdown='table'] {
+  width: 100%;
+}
+
+[data-streamdown='table-header-cell'],
+[data-streamdown='table-cell'] {
+  padding: var(--jm-space-2) var(--jm-space-4);
+}
+
+[data-streamdown='table-header-cell'] {
+  white-space: nowrap;
+}
+
+[data-streamdown='table-wrapper'] > div:has(button) > div {
+  position: relative;
+}
+
+[data-streamdown='table-wrapper'] [role='menu'] {
+  position: absolute;
+  z-index: 1;
+  background: var(--jm-color-surface-default);
+  border: 1px solid var(--jm-color-border-default);
+}
+
+[data-streamdown='link-safety-modal'],
+[data-streamdown='table-fullscreen'] {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--jm-space-5);
+  background: rgb(0 0 0 / 30%);
+}
+
+[data-streamdown='link-safety-modal'] > div,
+[data-streamdown='table-fullscreen'] > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--jm-space-3);
+  max-width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  padding: var(--jm-space-5);
+  border-radius: var(--jm-radius-3xl);
+  background: var(--jm-color-surface-default);
+}
+
+[data-streamdown='link-safety-modal'] button[title='Close'] {
+  position: absolute;
+  top: var(--jm-space-4);
+  right: var(--jm-space-4);
+}
+
+[data-streamdown='link-safety-modal'] > div > div:first-of-type > div,
+[data-streamdown='link-safety-modal'] > div > div:last-child,
+[data-streamdown='link-safety-modal'] > div > div:last-child button {
+  display: flex;
+  align-items: center;
+  gap: var(--jm-space-2);
+}
+
+[data-streamdown='link-safety-modal'] > div > div:last-child button {
+  flex: 1;
+  justify-content: center;
+  padding: var(--jm-space-2);
+  border-radius: var(--jm-radius-full);
+  background: var(--jm-color-surface-subtle);
+  font-weight: var(--jm-font-weight-medium);
+}

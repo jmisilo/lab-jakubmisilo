@@ -55,6 +55,7 @@ pnpm dev
 This starts:
 
 - web: http://localhost:3000
+- [JM design system](./apps/design-system/README.md) at http://127.0.0.1:3001
 - api: http://localhost:8080
 - agent: TUI
 
@@ -63,6 +64,18 @@ Health check:
 ```sh
 curl http://localhost:8080/health
 ```
+
+## Design system
+
+The [`@labjm/design-system` app](./apps/design-system/README.md) can be built and hosted
+independently. It shares tokens, fonts and reusable components with Lab through
+[`@labjm/styles`](./packages/styles/README.md).
+
+```sh
+pnpm --filter @labjm/design-system build
+```
+
+Publish `apps/design-system/dist/` on a static host.
 
 ## Deployment alternative
 

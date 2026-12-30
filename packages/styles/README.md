@@ -1,12 +1,13 @@
-# JM design system
+# JM shared styles
 
-`@labjm/design-system` is a reusable React and CSS layer derived from the Lab
+`@labjm/styles` is a reusable React and CSS layer derived from the Lab
 index and the portfolio homepage. It keeps their visual language in one place:
 Inter Display, zinc color roles, a 20 px shell gutter, dotted links, compact
 status feedback, and accessible portfolio work tabs.
 
-The package is intentionally local and has no service, data, or network
-runtime. The two source sites remain unchanged and do not import this package.
+[Lab](../../apps/web/README.md) consumes the token stylesheet with StyleX.
+The [design system app](../../apps/design-system/README.md) imports the React
+components and the complete stylesheet. Both use the same local font files.
 Read the [registry](./registry.json) for the public API, source provenance,
 state coverage, and the settings used by the local reference.
 
@@ -24,9 +25,9 @@ import {
   PortfolioProfile,
   PortfolioWorkTabs,
   Stack,
-} from '@labjm/design-system';
+} from '@labjm/styles';
 
-import '@labjm/design-system/styles.css';
+import '@labjm/styles/styles.css';
 
 export function Page() {
   return (
@@ -69,7 +70,7 @@ Use the token-only entry when a host needs the foundation without component
 rules:
 
 ```tsx
-import '@labjm/design-system/tokens.css';
+import '@labjm/styles/tokens.css';
 ```
 
 The public CSS entry includes the token, Lab, portfolio, and Stack styles. Do not copy
@@ -80,19 +81,20 @@ Use [`Stack`](./docs/stack.md) when a composition needs a layout container. Its
 `gap`, `surface`, alignment, direction, and wrapping props are closed JM
 semantic choices; `className` and `style` are intentionally not accepted.
 
-## Build and open the showcase
+## Reference app
 
-From the repository root, build the local static reference and open the
-generated document in a browser:
+The [standalone reference](../../apps/design-system/README.md) owns the site
+build and hosting configuration. From the repository root, run
 
 ```sh
-pnpm --filter @labjm/design-system run build
-open packages/design-system/dist/index.html
+pnpm --filter @labjm/design-system dev
+pnpm --filter @labjm/design-system build
 ```
 
-The build is offline and bundles the same package exports shown in the usage
-example. If `open` is unavailable, serve `packages/design-system/dist/` with a
-local static server and visit `index.html`.
+The app writes `apps/design-system/dist/`. Building the shared package alone
+typechecks its source and validates the registry. The Node-only
+`@labjm/styles/catalog` entry generates the app's reference data at
+build time.
 
 ## Public exports
 
@@ -111,10 +113,10 @@ member of `LabStatus` and is equivalent to `LabStatusSkeleton`.
 
 The CSS exports are:
 
-| Import                            | Use                                                                 |
-| --------------------------------- | ------------------------------------------------------------------- |
-| `@labjm/design-system/styles.css` | Tokens plus Lab, portfolio, and Stack component styles              |
-| `@labjm/design-system/tokens.css` | Foundation tokens, font faces, `.jm`, `.jm-shell`, and `.jm-dotted` |
+| Import                     | Use                                                                 |
+| -------------------------- | ------------------------------------------------------------------- |
+| `@labjm/styles/styles.css` | Tokens plus Lab, portfolio, and Stack component styles              |
+| `@labjm/styles/tokens.css` | Foundation tokens, font faces, `.jm`, `.jm-shell`, and `.jm-dotted` |
 
 ## Composition guidance
 

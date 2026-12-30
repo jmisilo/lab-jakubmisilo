@@ -1,11 +1,9 @@
 'use client';
 
-import type { CSSProperties, FC } from 'react';
+import type { FC } from 'react';
 
-import { cn } from 'cnfast';
+import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
-
-import styles from './loading-text.module.css';
 
 type LoadingTextProps = {
   children: string;
@@ -14,6 +12,43 @@ type LoadingTextProps = {
 };
 
 const ANIMATION_INTERVAL_DURATION = 750;
+
+const gradientMove = stylex.keyframes({
+  '0%': { backgroundPosition: '200% 0%' },
+  '100%': { backgroundPosition: '-200% 0%' },
+});
+
+const styles = stylex.create({
+  loading: (color: string, duration: number) => ({
+    fontSize: 'var(--jm-font-size-sm)',
+    lineHeight: 'var(--jm-line-height-sm)',
+    fontWeight: 'var(--jm-font-weight-medium)',
+    color,
+    backgroundImage: `linear-gradient(
+      90deg,
+      currentColor 0%,
+      color-mix(in oklab, currentColor 60%, transparent) 20%,
+      color-mix(in oklab, currentColor 30%, transparent) 40%,
+      color-mix(in oklab, currentColor 30%, transparent) 60%,
+      color-mix(in oklab, currentColor 60%, transparent) 85%,
+      currentColor 100%
+    )`,
+    backgroundSize: '200% 100%',
+    backgroundClip: 'text',
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
+    animationName: gradientMove,
+    animationTimingFunction: 'linear',
+    animationIterationCount: 'infinite',
+    animationDuration: `${duration}ms`,
+  }),
+  dot: {
+    letterSpacing: '0.025em',
+  },
+  hidden: {
+    opacity: 0,
+  },
+});
 
 export const LoadingText: FC<LoadingTextProps> = ({
   children,
@@ -36,16 +71,10 @@ export const LoadingText: FC<LoadingTextProps> = ({
     return () => clearInterval(interval);
   }, [totalAmountOfDots]);
 
+  const duration = 2 * ANIMATION_INTERVAL_DURATION * (totalAmountOfDots + 1);
+
   return (
-    <div
-      className={cn(styles.animatedGradientText, 'text-sm font-medium')}
-      style={
-        {
-          animationDuration: `${2 * ANIMATION_INTERVAL_DURATION * (totalAmountOfDots + 1)}ms`,
-          '--text-primary': color,
-        } as CSSProperties
-      }
-    >
+    <div {...stylex.props(styles.loading(color, duration))}>
       <span>{children}</span>
 
       {Array(totalAmountOfDots)
@@ -53,9 +82,7 @@ export const LoadingText: FC<LoadingTextProps> = ({
         .map((_, index) => (
           <span
             key={`dot-${index}`}
-            className={cn('tracking-wide', {
-              'opacity-0': index >= amountOfDots,
-            })}
+            {...stylex.props(styles.dot, index >= amountOfDots && styles.hidden)}
           >
             .
           </span>

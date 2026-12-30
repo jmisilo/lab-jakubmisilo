@@ -2,7 +2,7 @@
 
 Portfolio primitives compose an identity profile, slash-separated links, experience rows, and accessible Blog/Projects tabs.
 
-`import { PortfolioProfile, PortfolioLinks, PortfolioExperience, PortfolioExperienceRow, PortfolioWorkTabs } from '@labjm/design-system'`, client code, `src/portfolio.tsx`.
+`import { PortfolioProfile, PortfolioLinks, PortfolioExperience, PortfolioExperienceRow, PortfolioWorkTabs } from '@labjm/styles'`, client code, `src/portfolio.tsx`.
 
 Sources: `src/portfolio.tsx` props and markup; `src/portfolio.css` layout, type, color and motion.
 
@@ -70,7 +70,7 @@ Do not use the tabs for unrelated navigation; use ordinary links instead. Do not
 
 ### Rules
 
-- `rule/portfolio-tabs-content-slots`: When rendering work lists, pass each list through `blog` or `projects`, because both tab panels and their ARIA relationships are owned by `PortfolioWorkTabs`. Evidence: `portfolio.tsx` content slots and `portfolio.test.tsx` synchronization test. Check: test `pnpm --filter @labjm/design-system test`.
+- `rule/portfolio-tabs-content-slots`: When rendering work lists, pass each list through `blog` or `projects`, because both tab panels and their ARIA relationships are owned by `PortfolioWorkTabs`. Evidence: `portfolio.tsx` content slots and `portfolio.test.tsx` synchronization test. Check: test `pnpm --filter @labjm/styles test`.
   - Don't: `<PortfolioWorkTabs title="Work" />`
   - Do: `<PortfolioWorkTabs title="Work" blog={<BlogList />} projects={<ProjectList />} />`
 

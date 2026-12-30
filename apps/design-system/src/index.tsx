@@ -2,6 +2,7 @@ import type { ComponentType, KeyboardEvent, ReactNode } from 'react';
 
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import CATALOG from 'virtual:jm-catalog';
 
 import {
   LabExample,
@@ -12,19 +13,19 @@ import {
   PortfolioProfile,
   PortfolioWorkTabs,
   Stack,
-} from '@labjm/design-system';
+} from '@labjm/styles';
 
 import * as Examples from './examples';
 import examplesSource from './examples.tsx?raw';
 import avatarUrl from './personal-image.webp';
 
-import '@labjm/design-system/styles.css';
+import '@labjm/styles/styles.css';
 import './showcase.css';
 
 type PageId = 'introduction' | 'foundations' | 'components' | 'curated';
 type Route = PageId | { kind: 'component'; name: string };
 type ExampleProps = { avatarUrl?: string };
-type JMCatalog = typeof __JM_CATALOG__;
+
 type JMCatalogComponent = JMCatalog['components'][number];
 type JMCatalogToken = JMCatalog['tokens'][number];
 
@@ -160,8 +161,6 @@ const BLOG_POSTS = [
   },
 ] as const;
 
-const CATALOG: JMCatalog = __JM_CATALOG__;
-
 function slugify(value: string) {
   return value
     .toLowerCase()
@@ -204,7 +203,7 @@ function sourceForExample(name: string) {
   const props = example.includes(': ExampleProps')
     ? 'type ExampleProps = { avatarUrl?: string };\n\n'
     : '';
-  return `import { ${names.join(', ')} } from '@labjm/design-system';\nimport '@labjm/design-system/styles.css';\n\n${props}${example}`;
+  return `import { ${names.join(', ')} } from '${CATALOG.name}';\nimport '${CATALOG.exports.styles.import}';\n\n${props}${example}`;
 }
 
 function highlightLine(line: string) {
@@ -487,7 +486,7 @@ function IntroductionPage() {
         </p>
       </section>
       <section className="prose-section">
-        <h2>Rendered from @labjm/design-system</h2>
+        <h2>Rendered from {CATALOG.name}</h2>
         <ExampleFrame label="LabStatus · live states" source={sourceForExample('LabStatus')}>
           <Examples.LabStatusExample />
         </ExampleFrame>
@@ -621,7 +620,7 @@ function ComponentDetailPage({ component }: { component: JMCatalogComponent }) {
           <div>
             <h2 id="live-example-heading">Live example</h2>
             <p>
-              Rendered from <code>showcase/examples.tsx</code>.
+              Rendered from <code>apps/design-system/src/examples.tsx</code>.
             </p>
           </div>
         </div>

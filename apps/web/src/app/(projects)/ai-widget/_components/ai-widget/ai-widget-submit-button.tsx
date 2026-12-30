@@ -2,8 +2,11 @@
 
 import type { FC } from 'react';
 
+import * as stylex from '@stylexjs/stylex';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { LuArrowUp, LuLoaderCircle } from 'react-icons/lu';
+
+import { controlStyles } from './control-styles';
 
 type AIWidgetSubmitButtonProps = {
   disabled: boolean;
@@ -14,7 +17,7 @@ export const AIWidgetSubmitButton: FC<AIWidgetSubmitButtonProps> = ({ disabled }
     <motion.div
       layout="position"
       layoutId="submit-button"
-      className="inline-flex shrink-0"
+      {...stylex.props(styles.wrapper)}
       transition={{
         ease: [0.25, 0.5, 0.8, 0.4],
         duration: 0.13,
@@ -22,10 +25,10 @@ export const AIWidgetSubmitButton: FC<AIWidgetSubmitButtonProps> = ({ disabled }
     >
       <button
         type="submit"
-        className="flex items-center justify-between rounded-full bg-black p-2 [box-shadow:0px_5px_3px_rgba(0,0,0,0.02),0px_2px_2px_rgba(0,0,0,0.03),0px_1px_1px_rgba(0,0,0,0.03),inset_-3px_0px_4px_rgba(255,255,255,0.15),inset_1px_2px_2px_rgba(255,255,255,0.15)] transition-all duration-100 hover:bg-[#030303] active:scale-97 disabled:cursor-not-allowed disabled:opacity-65 disabled:hover:bg-black"
+        {...stylex.props(controlStyles.button, controlStyles.submit)}
         disabled={disabled}
       >
-        <span className="relative inline-flex items-center justify-center">
+        <span {...stylex.props(styles.content)}>
           <MotionConfig
             transition={{
               duration: 0.22,
@@ -38,21 +41,21 @@ export const AIWidgetSubmitButton: FC<AIWidgetSubmitButtonProps> = ({ disabled }
                 <motion.span
                   key="loading"
                   animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                  className="inline-flex"
+                  {...stylex.props(styles.iconWrapper)}
                   exit={{ opacity: 0, scale: 0.35, filter: 'blur(6px)' }}
                   initial={{ opacity: 0.3, scale: 0.35, filter: 'blur(6px)' }}
                 >
-                  <LuLoaderCircle className="size-4 animate-spin text-white" />
+                  <LuLoaderCircle {...stylex.props(styles.icon, styles.spinner)} />
                 </motion.span>
               ) : (
                 <motion.span
                   key="submit"
                   animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                  className="inline-flex"
+                  {...stylex.props(styles.iconWrapper)}
                   exit={{ opacity: 0, scale: 0.35, filter: 'blur(6px)' }}
                   initial={{ opacity: 0.3, scale: 0.35, filter: 'blur(6px)' }}
                 >
-                  <LuArrowUp className="size-4 text-white" />
+                  <LuArrowUp {...stylex.props(styles.icon)} />
                 </motion.span>
               )}
             </AnimatePresence>
@@ -62,3 +65,27 @@ export const AIWidgetSubmitButton: FC<AIWidgetSubmitButtonProps> = ({ disabled }
     </motion.div>
   );
 };
+
+const spin = stylex.keyframes({ to: { transform: 'rotate(360deg)' } });
+
+const styles = stylex.create({
+  wrapper: { display: 'inline-flex', flexShrink: 0 },
+  content: {
+    position: 'relative',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconWrapper: { display: 'inline-flex' },
+  icon: {
+    width: 'var(--jm-space-4)',
+    height: 'var(--jm-space-4)',
+    color: 'var(--jm-color-white)',
+  },
+  spinner: {
+    animationName: spin,
+    animationDuration: '1s',
+    animationTimingFunction: 'linear',
+    animationIterationCount: 'infinite',
+  },
+});

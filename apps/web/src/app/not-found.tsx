@@ -1,26 +1,23 @@
-import Link from 'next/link';
-import { LuUndo2 } from 'react-icons/lu';
+import * as stylex from '@stylexjs/stylex';
 
-const NotFound = () => {
-  return (
-    <div className="flex justify-center">
-      <h1 className="sr-only">Not found</h1>
+import { BackLink } from '@/ui/back-link';
+import { pageStyles } from '@/ui/page-styles';
 
-      <div className="flex flex-col items-center gap-y-3.5">
-        <h2>Nothing is there</h2>
+const styles = stylex.create({
+  message: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    rowGap: 'var(--jm-space-3-5)',
+  },
+});
 
-        <Link href="/" className="group inline-flex no-underline!">
-          <span className="inline-flex transition-transform duration-200 ease-in-out group-active:scale-95">
-            <span className="flex items-center gap-x-1 rounded-full bg-zinc-200/70 px-3.5 py-2 font-normal! text-[#434242]! transition-colors duration-125 ease-in-out group-hover:bg-zinc-200/90">
-              <span className="text-xs leading-none">Back</span>
-
-              <LuUndo2 className="size-3.5 rotate-12 duration-200 ease-in-out group-hover:translate-x-0.75 active:translate-x-px" />
-            </span>
-          </span>
-        </Link>
-      </div>
-    </div>
-  );
-};
+const NotFound = () => (
+  <div {...stylex.props(styles.message)}>
+    <h1 {...stylex.props(pageStyles.visuallyHidden)}>Not found</h1>
+    <h2>Nothing is there</h2>
+    <BackLink undo />
+  </div>
+);
 
 export default NotFound;

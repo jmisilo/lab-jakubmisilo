@@ -1,26 +1,19 @@
 import type { FC, PropsWithChildren } from 'react';
 
-import Link from 'next/link';
-import { LuCornerUpLeft } from 'react-icons/lu';
+import * as stylex from '@stylexjs/stylex';
 
-const ProjectsLayout: FC<PropsWithChildren> = ({ children }) => {
-  return (
-    <div className="relative mx-auto flex max-w-120 flex-col gap-y-11 overflow-hidden px-5 sm:max-w-140 md:max-w-152">
-      <div className="flex gap-x-1.5">
-        <Link href="/" className="group inline-flex no-underline!">
-          <span className="inline-flex transition-transform duration-200 ease-in-out group-active:scale-95">
-            <span className="flex items-center gap-x-1.5 rounded-full bg-zinc-200/70 px-3.5 py-2 font-normal! text-[#434242]! transition-colors duration-125 ease-in-out group-hover:bg-zinc-200/90">
-              <LuCornerUpLeft className="size-3.5" />
+import { BackLink } from '@/ui/back-link';
+import { pageStyles } from '@/ui/page-styles';
 
-              <span className="text-xs leading-none">Back</span>
-            </span>
-          </span>
-        </Link>
-      </div>
+const styles = stylex.create({ navigation: { display: 'flex' } });
 
-      {children}
+const ProjectsLayout: FC<PropsWithChildren> = ({ children }) => (
+  <div {...stylex.props(pageStyles.shell, pageStyles.content)}>
+    <div {...stylex.props(styles.navigation)}>
+      <BackLink />
     </div>
-  );
-};
+    {children}
+  </div>
+);
 
 export default ProjectsLayout;

@@ -1,6 +1,9 @@
+import * as stylex from '@stylexjs/stylex';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { LuArrowUpRight } from 'react-icons/lu';
+
+import { pageStyles } from '@/ui/page-styles';
 
 import { ApiStatus } from './_components/api-status';
 
@@ -46,68 +49,81 @@ const PROJECTS = [
   },
 ];
 
-const HomePage = () => {
-  return (
-    <main className="relative mx-auto flex max-w-120 flex-col gap-y-11 overflow-hidden px-5 sm:max-w-140 md:max-w-152">
-      <div className="flex flex-col gap-y-4">
-        <header className="flex flex-col gap-y-1.5">
-          <h1>Lab JM</h1>
+const styles = stylex.create({
+  stack: { display: 'flex', flexDirection: 'column', rowGap: 'var(--jm-space-4)' },
+  header: { display: 'flex', flexDirection: 'column', rowGap: 'var(--jm-space-1-5)' },
+  portfolio: {
+    color: {
+      default: 'var(--jm-color-text-link-muted)',
+      '@media (hover: hover)': { ':hover': 'var(--jm-color-text-link-muted-hover)' },
+    },
+  },
+  arrow: {
+    display: 'inline-block',
+    fontSize: 'var(--jm-font-size-heading-lg)',
+    lineHeight: 'var(--jm-line-height-heading)',
+  },
+  divider: { height: 1, backgroundColor: 'var(--jm-color-border-default)' },
+  projects: { paddingTop: 'var(--jm-space-2-5)' },
+  project: { display: 'flex', flexDirection: 'column', rowGap: 'var(--jm-space-0-5)' },
+  title: { color: 'var(--jm-color-text-emphasis)' },
+  tag: { fontStyle: 'italic' },
+  headline: { color: 'var(--jm-color-text-subtle)' },
+});
 
-          <p>
-            Place to experiment.{' '}
-            <a
-              href="https://jakubmisilo.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-zinc-500 transition-colors duration-125 ease-in-out hover:text-zinc-700"
-            >
-              <span>My portfolio</span>
+const HomePage = () => (
+  <main {...stylex.props(pageStyles.shell, pageStyles.content, styles.stack)}>
+    <header {...stylex.props(styles.header)}>
+      <h1>Lab JM</h1>
+      <p>
+        Place to experiment.{' '}
+        <a
+          href="https://jakubmisilo.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          {...stylex.props(styles.portfolio)}
+        >
+          <span>My portfolio</span>
+          <LuArrowUpRight {...stylex.props(styles.arrow)} />
+        </a>
+      </p>
+    </header>
 
-              <LuArrowUpRight className="inline-block text-lg" />
-            </a>
-          </p>
-        </header>
+    <Suspense fallback={<ApiStatus.Skeleton />}>
+      <ApiStatus />
+    </Suspense>
 
-        <Suspense fallback={<ApiStatus.Skeleton />}>
-          <ApiStatus />
-        </Suspense>
+    <div {...stylex.props(styles.divider)} />
 
-        <div className="h-px w-full bg-zinc-200" />
-
-        <section>
-          <h2 className="sr-only">Projects</h2>
-
-          <ul className="flex flex-col gap-y-4 pt-2.5">
-            {PROJECTS.map(({ title, headline, href, tag }, index) => (
-              <li className="flex flex-col gap-y-0.5" key={index}>
-                <div className="flex items-center justify-between">
-                  {href.startsWith('/') ? (
-                    <Link href={href} className="">
-                      <span className="text-zinc-800 underline decoration-dotted decoration-[8.5%] underline-offset-[3.5px]">
-                        {title}
-                      </span>
-                      &nbsp;
-                      {tag && <span className="text-sm italic">({tag})</span>}
-                    </Link>
-                  ) : (
-                    <a href={href} rel="noopener noreferrer" target="_blank" className="">
-                      <span className="text-zinc-800 underline decoration-dotted decoration-[8.5%] underline-offset-[3.5px]">
-                        {title}
-                      </span>
-                      &nbsp;
-                      {tag && <span className="text-sm italic">({tag})</span>}
-                    </a>
-                  )}
-                </div>
-
-                <p className="text-sm text-zinc-400">{headline}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-    </main>
-  );
-};
+    <section>
+      <h2 {...stylex.props(pageStyles.visuallyHidden)}>Projects</h2>
+      <ul {...stylex.props(styles.stack, styles.projects)}>
+        {PROJECTS.map(({ title, headline, href, tag }) => {
+          const label = (
+            <>
+              <span {...stylex.props(pageStyles.dotted, styles.title)}>{title}</span>
+              &nbsp;
+              {tag && <span {...stylex.props(pageStyles.small, styles.tag)}>({tag})</span>}
+            </>
+          );
+          return (
+            <li {...stylex.props(styles.project)} key={href}>
+              <div>
+                {href.startsWith('/') ? (
+                  <Link href={href}>{label}</Link>
+                ) : (
+                  <a href={href} rel="noopener noreferrer" target="_blank">
+                    {label}
+                  </a>
+                )}
+              </div>
+              <p {...stylex.props(pageStyles.small, styles.headline)}>{headline}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  </main>
+);
 
 export default HomePage;

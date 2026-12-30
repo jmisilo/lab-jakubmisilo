@@ -2,6 +2,7 @@
 
 import type { FC } from 'react';
 
+import * as stylex from '@stylexjs/stylex';
 import { LuBrain } from 'react-icons/lu';
 
 import { LoadingText } from '../loading-text';
@@ -10,9 +11,18 @@ type AIWidgetReasoningProps = {
   isStreaming: boolean;
 };
 
+const styles = stylex.create({
+  reasoning: {
+    display: 'flex',
+    alignItems: 'center',
+    columnGap: 'var(--jm-space-1-5)',
+    color: '#959595',
+  },
+});
+
 export const AIWidgetReasoning: FC<AIWidgetReasoningProps> = ({ isStreaming }) => {
   return (
-    <div className="flex items-center gap-x-1.5 text-[#959595]">
+    <div {...stylex.props(styles.reasoning)}>
       <LuBrain />
 
       <div>

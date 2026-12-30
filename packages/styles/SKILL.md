@@ -7,7 +7,7 @@ metadata:
 
 # JM design system
 
-Use `@labjm/design-system` when a page should share the visual language of
+Use `@labjm/styles` when a page should share the visual language of
 lab.jakubmisilo.com and jakubmisilo.com. Keep content and destinations in the
 calling page; this package supplies the foundation and reusable compositions.
 
@@ -23,9 +23,9 @@ calling page; this package supplies the foundation and reusable compositions.
 
 ## Required setup
 
-Import `@labjm/design-system/styles.css` once and put `className="jm"` on the
+Import `@labjm/styles/styles.css` once and put `className="jm"` on the
 composition root. Put `className="jm-shell"` on the centered content column.
-For foundations only, import `@labjm/design-system/tokens.css` instead.
+For foundations only, import `@labjm/styles/tokens.css` instead.
 
 Prefer semantic aliases such as `--jm-color-text-readable` and
 `--jm-color-border-default` over palette primitives. Preserve the 20 px shell

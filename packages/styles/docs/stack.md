@@ -7,7 +7,7 @@ not part of `StackProps`; add a named decision to the package when the system
 needs one.
 
 ```tsx
-import { Stack } from '@labjm/design-system';
+import { Stack } from '@labjm/styles';
 
 <Stack as="section" gap="section" surface="subtle" aria-labelledby="heading">
   <h2 id="heading">Projects</h2>

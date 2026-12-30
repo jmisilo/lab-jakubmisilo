@@ -2,7 +2,7 @@
 
 import type { Dispatch, FC, RefObject, SetStateAction, SubmitEventHandler } from 'react';
 
-import { cn } from 'cnfast';
+import * as stylex from '@stylexjs/stylex';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import useMeasure from 'react-use-measure';
@@ -66,29 +66,24 @@ export const AIWidgetForm: FC<AIWidgetFormProps> = ({
       animate={{
         height: formContentBounds.height ? formContentBounds.height : 'auto',
       }}
-      className="relative overflow-hidden rounded-3xl border border-[#f2f2f2] bg-white"
+      {...stylex.props(styles.form)}
       initial={false}
       transition={FORM_TRANSITION}
     >
       <motion.div
         ref={formContentRef}
-        className={cn('flex flex-col px-4', {
-          'pr-2': !isExpanded,
-        })}
+        {...stylex.props(styles.content, !isExpanded && styles.collapsedContent)}
         transition={FORM_TRANSITION}
       >
         <motion.div
-          className="flex items-center justify-between gap-x-2 py-2"
+          {...stylex.props(styles.inputRow)}
           animate={{ y: isExpanded ? 8 : 0 }}
           transition={FORM_TRANSITION}
         >
-          <div className="relative w-full flex-1">
+          <div {...stylex.props(styles.inputContainer)}>
             {/** @note native placeholder might get buggy on smaller devices, as it might occupy more than one line, causing height flickering on input expand */}
             {input.length === 0 && (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 z-0 h-full truncate text-[#959595]"
-              >
+              <span aria-hidden="true" {...stylex.props(styles.placeholder)}>
                 Ask about this match - tactics, players, key moments...
               </span>
             )}
@@ -98,12 +93,10 @@ export const AIWidgetForm: FC<AIWidgetFormProps> = ({
               rows={1}
               name="input"
               id="input"
-              className={cn(
-                'relative z-10 h-auto w-full min-w-0 flex-1 resize-none caret-black ring-0 outline-none focus-visible:ring-0 disabled:invisible',
-                input.length === 0 ? 'text-transparent' : 'text-black',
-                isExpanded
-                  ? 'field-sizing-content max-h-[3lh]'
-                  : 'max-h-5 min-h-5 overflow-hidden leading-5',
+              {...stylex.props(
+                styles.textarea,
+                input.length === 0 && styles.empty,
+                isExpanded ? styles.expanded : styles.collapsed,
               )}
               value={input}
               onChange={(event) => onInputChange(event.currentTarget.value)}
@@ -118,16 +111,16 @@ export const AIWidgetForm: FC<AIWidgetFormProps> = ({
             />
           </div>
 
-          {!isExpanded && <div className="size-8" aria-hidden />}
+          {!isExpanded && <div {...stylex.props(styles.spacer)} aria-hidden />}
         </motion.div>
 
-        <div className="flex items-center justify-between">
+        <div {...stylex.props(styles.actions)}>
           <AnimatePresence initial={false} mode="popLayout">
             {isExpanded && (
               <motion.div
                 key="expanded-selectors"
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                className="flex items-center gap-x-1.5 pt-6 pb-4"
+                {...stylex.props(styles.selectors)}
                 exit={{
                   y: 6,
                   opacity: 0,
@@ -155,17 +148,96 @@ export const AIWidgetForm: FC<AIWidgetFormProps> = ({
           </AnimatePresence>
         </div>
 
-        <div
-          className={cn(
-            'absolute right-2 bottom-1.5 transition-transform duration-350 ease-in-out',
-            {
-              '-translate-x-2 -translate-y-2.25': isExpanded,
-            },
-          )}
-        >
+        <div {...stylex.props(styles.submitPosition, isExpanded && styles.expandedPosition)}>
           <AIWidgetSubmitButton disabled={disabled} />
         </div>
       </motion.div>
     </motion.form>
   );
 };
+
+const styles = stylex.create({
+  form: {
+    position: 'relative',
+    // Keep focus from scrolling the form while its height animates.
+    overflow: 'clip',
+    borderRadius: 'var(--jm-radius-3xl)',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: '#f2f2f2',
+    backgroundColor: 'var(--jm-color-surface-default)',
+  },
+  content: {
+    display: 'flex',
+    flexDirection: 'column',
+    paddingLeft: 'var(--jm-space-4)',
+    paddingRight: 'var(--jm-space-4)',
+  },
+  collapsedContent: { paddingRight: 'var(--jm-space-2)' },
+  inputRow: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: 'var(--jm-space-2)',
+    paddingBlock: 'var(--jm-space-2)',
+  },
+  inputContainer: {
+    position: 'relative',
+    width: '100%',
+    flex: '1',
+  },
+  placeholder: {
+    pointerEvents: 'none',
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    zIndex: 0,
+    height: '100%',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    color: '#959595',
+  },
+  textarea: {
+    position: 'relative',
+    zIndex: 10,
+    height: 'auto',
+    width: '100%',
+    minWidth: 0,
+    flex: '1',
+    resize: 'none',
+    caretColor: 'var(--jm-color-black)',
+    outlineStyle: 'none',
+    visibility: { default: null, ':disabled': 'hidden' },
+    color: 'var(--jm-color-black)',
+  },
+  empty: { color: 'transparent' },
+  expanded: { fieldSizing: 'content', maxHeight: '3lh' },
+  collapsed: {
+    maxHeight: 'var(--jm-space-5)',
+    minHeight: 'var(--jm-space-5)',
+    overflow: 'hidden',
+    lineHeight: 'var(--jm-line-height-sm)',
+  },
+  spacer: { width: 'var(--jm-space-8)', height: 'var(--jm-space-8)' },
+  actions: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+  selectors: {
+    display: 'flex',
+    alignItems: 'center',
+    columnGap: 'var(--jm-space-1-5)',
+    paddingTop: 'var(--jm-space-6)',
+    paddingBottom: 'var(--jm-space-4)',
+  },
+  submitPosition: {
+    position: 'absolute',
+    right: 'var(--jm-space-2)',
+    bottom: 'var(--jm-space-1-5)',
+    transitionProperty: 'translate',
+    transitionDuration: 'var(--jm-duration-slow)',
+    transitionTimingFunction: 'var(--jm-ease-standard)',
+  },
+  expandedPosition: {
+    translate: 'calc(-1 * var(--jm-space-2)) calc(-1 * var(--jm-space-2-25))',
+  },
+});

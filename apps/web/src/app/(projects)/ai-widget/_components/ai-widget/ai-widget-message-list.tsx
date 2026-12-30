@@ -3,6 +3,7 @@
 import type { ChatStatus } from 'ai';
 import type { FC, PointerEvent as ReactPointerEvent, RefObject } from 'react';
 
+import * as stylex from '@stylexjs/stylex';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import useMeasure from 'react-use-measure';
@@ -41,6 +42,77 @@ const clampMessageListHeight = (height: number) => {
   return Math.min(Math.max(height, minHeight), maxHeight);
 };
 
+const styles = stylex.create({
+  resizeButton: {
+    display: 'flex',
+    height: 'var(--jm-space-5)',
+    width: '100%',
+    cursor: 'ns-resize',
+    touchAction: 'none',
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    paddingTop: 'var(--jm-space-1)',
+    outlineStyle: 'none',
+    userSelect: 'none',
+    color: {
+      default: 'var(--jm-color-black)',
+      '@media (hover: hover)': { ':hover': '#202020' },
+      ':focus-visible': '#202020',
+    },
+  },
+  grip: {
+    display: 'block',
+    height: 'var(--jm-space-1-25)',
+    width: '8.375rem',
+    borderRadius: 'var(--jm-radius-full)',
+    backgroundColor: 'currentColor',
+    boxShadow: '0 1px 0 rgba(255, 255, 255, 0.45)',
+    transitionProperty: 'background-color',
+    transitionDuration: 'var(--jm-duration-tab)',
+    transitionTimingFunction: 'var(--jm-ease-standard)',
+  },
+  panel: {
+    overflow: 'hidden',
+  },
+  content: {
+    display: 'flex',
+    flexDirection: 'column',
+    paddingInline: 'var(--jm-space-1)',
+  },
+  topSpacer: {
+    height: 'var(--jm-space-4)',
+    flexShrink: 0,
+  },
+  bottomSpacer: {
+    height: 'var(--jm-space-5)',
+    flexShrink: 0,
+  },
+  listContainer: {
+    position: 'relative',
+  },
+  handle: {
+    position: 'absolute',
+    insetInline: 0,
+    top: 'calc(-1 * var(--jm-space-3))',
+    zIndex: 10,
+  },
+  list: {
+    display: 'flex',
+    maxHeight: 'min(37.5rem, 45vh)',
+    scrollbarWidth: 'thin',
+    flexDirection: 'column',
+    rowGap: 'var(--jm-space-3)',
+    overflowX: 'hidden',
+    overflowY: 'auto',
+    paddingInline: 'var(--jm-space-3)',
+    fontSize: 'var(--jm-font-size-sm)',
+    lineHeight: 'var(--jm-line-height-sm)',
+  },
+  resized: (height: number) => ({
+    height: `${height}px`,
+  }),
+});
+
 const AIWidgetResizeHandle: FC<AIWidgetResizeHandleProps> = ({
   listRef,
   onDraggingChange,
@@ -78,7 +150,7 @@ const AIWidgetResizeHandle: FC<AIWidgetResizeHandleProps> = ({
       type="button"
       aria-label="Resize AI response panel"
       aria-pressed={isDragging}
-      className="group flex h-5 w-full cursor-ns-resize touch-none items-start justify-center pt-1 outline-none select-none"
+      {...stylex.props(styles.resizeButton)}
       onPointerDown={(event) => {
         if (event.button !== 0) {
           return;
@@ -136,7 +208,7 @@ const AIWidgetResizeHandle: FC<AIWidgetResizeHandleProps> = ({
           opacity: isDragging ? 1 : 0.82,
           scaleX: isDragging ? 1.08 : 1,
         }}
-        className="block h-1.25 w-33.5 rounded-full bg-black shadow-[0_1px_0_rgba(255,255,255,0.45)] transition-colors duration-200 ease-in-out group-hover:bg-[#202020] group-focus-visible:bg-[#202020]"
+        {...stylex.props(styles.grip)}
         transition={MESSAGE_LIST_TRANSITION}
       />
     </button>
@@ -218,20 +290,20 @@ export const AIWidgetMessageList: FC<AIWidgetMessageListProps> = ({ messages, st
   return (
     <motion.div
       animate={{ height: height === undefined ? chatContentBounds.height : height + 36 }}
-      className="overflow-hidden"
+      {...stylex.props(styles.panel)}
       initial={{ height: 0 }}
       transition={isResizing ? { duration: 0 } : MESSAGE_LIST_TRANSITION}
     >
-      <div ref={chatContentRef} className="flex flex-col px-1">
-        <div className="h-4 shrink-0" />
+      <div ref={chatContentRef} {...stylex.props(styles.content)}>
+        <div {...stylex.props(styles.topSpacer)} />
 
-        <div className="relative">
+        <div {...stylex.props(styles.listContainer)}>
           <AnimatePresence initial={false}>
             {shouldShowResizeHandle && (
               <motion.div
                 key="resize-handle"
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                className="absolute inset-x-0 -top-3 z-10"
+                {...stylex.props(styles.handle)}
                 exit={{
                   opacity: 0,
                   y: 4,
@@ -259,8 +331,7 @@ export const AIWidgetMessageList: FC<AIWidgetMessageListProps> = ({ messages, st
 
           <div
             ref={listRef}
-            className="flex max-h-[min(37.5rem,45vh)] scrollbar-thin flex-col gap-y-3 overflow-x-hidden overflow-y-auto px-3 text-sm"
-            style={height === undefined ? undefined : { height }}
+            {...stylex.props(styles.list, height !== undefined && styles.resized(height))}
           >
             <AnimatePresence initial={false}>
               {messages.map((message) => {
@@ -286,7 +357,7 @@ export const AIWidgetMessageList: FC<AIWidgetMessageListProps> = ({ messages, st
           </div>
         </div>
 
-        <div className="h-5 shrink-0" />
+        <div {...stylex.props(styles.bottomSpacer)} />
       </div>
     </motion.div>
   );

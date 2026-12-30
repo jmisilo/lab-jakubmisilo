@@ -1,13 +1,27 @@
+import * as stylex from '@stylexjs/stylex';
 import { Suspense } from 'react';
 
 import { Skeleton } from '@/ui/skeleton';
 
 import { AIWidget } from './_components/ai-widget';
 
+const styles = stylex.create({
+  dock: {
+    position: 'fixed',
+    insetInline: 0,
+    bottom: 'min(16rem, 12vh)',
+    display: 'flex',
+    justifyContent: 'center',
+    width: '100%',
+    maxWidth: '100%',
+    paddingInline: 'var(--jm-space-5)',
+  },
+});
+
 const AIWidgetPage = () => {
   return (
-    <div className="fixed inset-x-0 bottom-[min(16rem,12vh)] flex w-full max-w-full justify-center px-5">
-      <Suspense fallback={<Skeleton className="h-13.5 w-87.5 rounded-full!" />}>
+    <div {...stylex.props(styles.dock)}>
+      <Suspense fallback={<Skeleton variant="widget" />}>
         <AIWidget />
       </Suspense>
     </div>

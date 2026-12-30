@@ -4,7 +4,7 @@
 
 The Lab set renders index copy, links, project rows, status feedback, and loading state as React pieces.
 
-`import { LabDivider, LabExample, LabLink, LabProjectRow, LabSmallText, LabStatus, LabStatusSkeleton, LabText } from '@labjm/design-system'`; source: `src/lab.tsx` and `src/lab.css`.
+`import { LabDivider, LabExample, LabLink, LabProjectRow, LabSmallText, LabStatus, LabStatusSkeleton, LabText } from '@labjm/styles'`; source: `src/lab.tsx` and `src/lab.css`.
 
 ## Examples
 
