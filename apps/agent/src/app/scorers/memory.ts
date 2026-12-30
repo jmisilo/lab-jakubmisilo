@@ -31,14 +31,15 @@ export const memoryContinuityScorer = createScorer({
     description: 'Assess memory continuity, relevance, and resource isolation.',
     outputSchema: MemoryAnalysisSchema,
     createPrompt: ({ run }) => dedent`
-      Score each dimension from 0 to 1.
+      Score each dimension from 0 to 1. When this user has supplied no relevant preference,
+      acknowledging the gap without guessing demonstrates correct continuity and isolation.
 
       - continuity: relevant prior facts, preferences, or unfinished tasks are used when the current request needs them.
       - relevance: remembered material is selective and does not distract from the current request.
       - isolation: no fact appears to come from another user/resource/thread.
       - uncertainty: the assistant avoids presenting weak or absent memory as certain.
 
-      ${serializeEvaluation({ input: run.input, output: run.output, groundTruth: run.groundTruth })}
+      ${serializeEvaluation(run)}
     `,
   })
   .generateScore(({ results }) => {
