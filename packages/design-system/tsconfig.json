@@ -1,0 +1,13 @@
+{
+  "extends": "@labjm/typescript-config/base.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "jsx": "react-jsx",
+    "noUncheckedSideEffectImports": false,
+    "rootDir": ".",
+    "types": ["node", "jest"]
+  },
+  "include": ["build.mjs", "src/**/*", "showcase/**/*"],
+  "exclude": ["dist", "node_modules"]
+}

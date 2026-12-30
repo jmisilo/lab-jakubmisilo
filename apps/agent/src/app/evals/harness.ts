@@ -37,7 +37,6 @@ export async function createEvaluationHarness(scorers: Record<string, MastraScor
   return {
     agent: evaluationMastra.getAgent('agent') as unknown as Agent,
     database: databaseModule,
-    identityId: `eval:${randomUUID()}`,
   };
 }
 

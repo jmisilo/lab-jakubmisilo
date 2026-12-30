@@ -1,0 +1,110 @@
+.jm-lab-example {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--jm-space-4);
+}
+
+.jm-lab-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jm-space-1-5);
+}
+
+.jm-lab-link {
+  color: var(--jm-color-text-link);
+  text-decoration: underline dotted var(--jm-decoration-dotted-thickness);
+  text-underline-offset: var(--jm-decoration-dotted-offset);
+}
+
+.jm-lab-link:hover {
+  color: var(--jm-color-text-link-hover);
+}
+
+.jm-lab-link:focus-visible {
+  outline: 2px solid var(--jm-color-text-link-hover);
+  outline-offset: var(--jm-space-0-5);
+}
+
+.jm-lab-status-list,
+.jm-lab-projects {
+  display: flex;
+  flex-direction: column;
+}
+
+.jm-lab-status {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5ch;
+  font-size: var(--jm-font-size-sm);
+  line-height: var(--jm-line-height-sm);
+}
+
+.jm-lab-status-indicator,
+.jm-lab-status-skeleton {
+  display: inline-block;
+  width: var(--jm-space-2);
+  height: var(--jm-space-2);
+  border-radius: var(--jm-radius-full);
+  background-color: var(--jm-color-status-loading);
+}
+
+.jm-lab-status[data-status='healthy'] .jm-lab-status-indicator {
+  background-color: var(--jm-color-status-healthy);
+}
+
+.jm-lab-status[data-status='failed'] .jm-lab-status-indicator {
+  background-color: var(--jm-color-status-failed);
+}
+
+.jm-lab-divider {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--jm-color-border-default);
+}
+
+.jm-lab-projects {
+  margin: 0;
+  padding: 0;
+  gap: var(--jm-space-4);
+  list-style: none;
+}
+
+.jm-lab-project-row {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--jm-space-0-5);
+}
+
+.jm-lab-project-link,
+.jm-lab-project-title,
+.jm-lab-project-description {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.jm-lab-project-link {
+  text-decoration: none;
+}
+
+.jm-lab-project-title {
+  text-decoration: underline dotted var(--jm-decoration-dotted-thickness);
+  text-underline-offset: var(--jm-decoration-dotted-offset);
+}
+
+.jm-lab-project-note,
+.jm-lab-project-description {
+  color: var(--jm-color-text-readable);
+}
+
+.jm-lab-project-note {
+  margin-inline-start: var(--jm-space-1);
+  font-style: italic;
+}
+
+.jm-lab-project-description {
+  display: block;
+}

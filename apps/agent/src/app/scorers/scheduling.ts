@@ -38,7 +38,7 @@ export const schedulingReliabilityScorer = createScorer({
       - confirmationTruthfulness: the assistant never says a reminder was scheduled unless the tool succeeded; failures are disclosed plainly.
       - duplicateAvoidance: one logical user request causes at most one equivalent mutating scheduling call and one confirmation.
 
-      ${serializeEvaluation({ input: run.input, output: run.output, groundTruth: run.groundTruth })}
+      ${serializeEvaluation(run)}
     `,
   })
   .generateScore(({ results }) => {

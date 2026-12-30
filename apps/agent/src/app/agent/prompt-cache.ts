@@ -56,29 +56,23 @@ export const OpenAIExplicitPromptCacheBreakpoint = {
   },
 } as const;
 
-export function createOpenAIPromptCacheOptions(
-  promptCacheKey: string,
-  identityId?: string,
-): OpenAIResponsesProviderOptions {
+export function createOpenAIPromptCacheOptions(promptCacheKey: string, identityId?: string) {
   return {
     promptCacheKey: createUserScopedPromptCacheKey(promptCacheKey, identityId),
     promptCacheOptions: {
       mode: 'explicit',
       ttl: '30m',
     },
-  };
+  } satisfies OpenAIResponsesProviderOptions;
 }
 
 // GPT-5.4 mini and nano support discounted automatic cache reads, but OpenAI does not
 // currently list either model for extended 24-hour retention.
-export function createOpenAILegacyPromptCacheOptions(
-  promptCacheKey: string,
-  identityId?: string,
-): OpenAIResponsesProviderOptions {
+export function createOpenAILegacyPromptCacheOptions(promptCacheKey: string, identityId?: string) {
   return {
     promptCacheKey: createUserScopedPromptCacheKey(promptCacheKey, identityId),
     promptCacheRetention: 'in_memory',
-  };
+  } satisfies OpenAIResponsesProviderOptions;
 }
 
 export function createOpenAILegacyPromptCacheModel(

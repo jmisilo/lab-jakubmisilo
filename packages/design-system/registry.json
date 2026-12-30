@@ -1,0 +1,332 @@
+{
+  "name": "@labjm/design-system",
+  "version": "0.0.0",
+  "description": "Reusable JM foundations, Lab components, and portfolio components.",
+  "exports": {
+    "react": {
+      "entry": "src/index.ts",
+      "components": [
+        "LabText",
+        "LabSmallText",
+        "LabLink",
+        "LabDivider",
+        "LabProjectRow",
+        "LabStatus",
+        "LabStatusSkeleton",
+        "LabExample",
+        "Stack",
+        "PortfolioProfile",
+        "PortfolioLinks",
+        "PortfolioExperience",
+        "PortfolioExperienceRow",
+        "PortfolioWorkTabs"
+      ],
+      "types": [
+        "LabLinkProps",
+        "LabProjectRowProps",
+        "LabStatusValue",
+        "LabStatusProps",
+        "LabExampleProps",
+        "PortfolioLink",
+        "WorkTab",
+        "ExperienceRowProps",
+        "StackElement",
+        "StackGap",
+        "StackSurface",
+        "StackAlign",
+        "StackJustify",
+        "StackDirection",
+        "StackWrap",
+        "StackProps"
+      ],
+      "compoundMembers": ["LabStatus.Skeleton"]
+    },
+    "styles": {
+      "entry": "src/index.css",
+      "import": "@labjm/design-system/styles.css",
+      "includes": ["src/tokens.css", "src/lab.css", "src/portfolio.css", "src/stack.css"]
+    },
+    "tokens": {
+      "entry": "src/tokens.css",
+      "import": "@labjm/design-system/tokens.css"
+    }
+  },
+  "components": [
+    {
+      "name": "LabText",
+      "export": "LabText",
+      "source": "src/lab.tsx#L5-L7",
+      "docs": "docs/lab.md",
+      "usage": "<LabText>Place to experiment.</LabText>",
+      "states": ["default", "native p props", "className override"]
+    },
+    {
+      "name": "LabSmallText",
+      "export": "LabSmallText",
+      "source": "src/lab.tsx#L9-L11",
+      "docs": "docs/lab.md",
+      "usage": "<LabSmallText>Readable metadata</LabSmallText>",
+      "states": ["default", "native small props", "className override"]
+    },
+    {
+      "name": "LabLink",
+      "export": "LabLink",
+      "source": "src/lab.tsx#L13-L37",
+      "docs": "docs/lab.md",
+      "usage": "<LabLink href=\"/assistant\">Assistant</LabLink>",
+      "states": [
+        "relative destination",
+        "inferred external destination",
+        "forced external",
+        "hover",
+        "focus-visible"
+      ]
+    },
+    {
+      "name": "LabDivider",
+      "export": "LabDivider",
+      "source": "src/lab.tsx#L39-L45",
+      "docs": "docs/lab.md",
+      "usage": "<LabDivider />",
+      "states": ["default separator", "native hr props", "custom role"]
+    },
+    {
+      "name": "LabProjectRow",
+      "export": "LabProjectRow",
+      "source": "src/lab.tsx#L47-L76",
+      "docs": "docs/lab.md",
+      "usage": "<LabProjectRow title=\"Personal Assistant\" href=\"/assistant\" description=\"A personal AI agent.\" />",
+      "states": [
+        "title only",
+        "description",
+        "italic note",
+        "internal destination",
+        "external destination",
+        "long content wrapping"
+      ]
+    },
+    {
+      "name": "LabStatus",
+      "export": "LabStatus",
+      "source": "src/lab.tsx#L78-L115",
+      "docs": "docs/lab.md",
+      "usage": "<LabStatus status=\"healthy\" label=\"API status\" />",
+      "states": ["healthy", "failed", "loading", "custom label", "accessible status name"]
+    },
+    {
+      "name": "LabStatusSkeleton",
+      "export": "LabStatusSkeleton",
+      "source": "src/lab.tsx#L112-L114",
+      "docs": "docs/lab.md",
+      "usage": "<LabStatusSkeleton label=\"API status\" />",
+      "states": ["loading only", "aria-busy", "visible skeleton marker"]
+    },
+    {
+      "name": "LabExample",
+      "export": "LabExample",
+      "source": "src/lab.tsx#L132-L173",
+      "docs": "docs/lab.md",
+      "usage": "<LabExample />",
+      "states": [
+        "source-derived defaults",
+        "custom intro",
+        "custom projects",
+        "custom statuses",
+        "all status states"
+      ]
+    },
+    {
+      "name": "Stack",
+      "export": "Stack",
+      "source": "src/stack.tsx#L83",
+      "docs": "docs/stack.md",
+      "usage": "<Stack gap=\"comfortable\">Content</Stack>",
+      "states": [
+        "default choices",
+        "semantic element",
+        "row direction",
+        "wrapped children",
+        "surface role"
+      ]
+    },
+    {
+      "name": "PortfolioProfile",
+      "export": "PortfolioProfile",
+      "source": "src/portfolio.tsx#L17-L42",
+      "docs": "docs/portfolio.md",
+      "usage": "<PortfolioProfile avatarUrl=\"/images/personal-image.webp\" name=\"Jakub Misiło\" role=\"Product Engineer\" />",
+      "states": ["identity", "custom avatar alt", "profile content slot"]
+    },
+    {
+      "name": "PortfolioLinks",
+      "export": "PortfolioLinks",
+      "source": "src/portfolio.tsx#L44-L62",
+      "docs": "docs/portfolio.md",
+      "usage": "<PortfolioLinks links={[{ label: 'GitHub', href: 'https://github.com/jmisilo' }]} />",
+      "states": ["single link", "slash-separated links", "wrapping links", "safe external defaults"]
+    },
+    {
+      "name": "PortfolioExperience",
+      "export": "PortfolioExperience",
+      "source": "src/portfolio.tsx#L64-L77",
+      "docs": "docs/portfolio.md",
+      "usage": "<PortfolioExperience title=\"My experience\">...</PortfolioExperience>",
+      "states": ["heading", "one or more experience rows", "responsive section"]
+    },
+    {
+      "name": "PortfolioExperienceRow",
+      "export": "PortfolioExperienceRow",
+      "source": "src/portfolio.tsx#L79-L103",
+      "docs": "docs/portfolio.md",
+      "usage": "<PortfolioExperienceRow company=\"Lab\" position=\"Product Engineer\" start=\"2024\" end=\"Present\" description=\"Building experiments.\" />",
+      "states": [
+        "company and position",
+        "date range",
+        "description",
+        "bordered non-final row",
+        "stacked narrow layout",
+        "inline wide layout"
+      ]
+    },
+    {
+      "name": "PortfolioWorkTabs",
+      "export": "PortfolioWorkTabs",
+      "source": "src/portfolio.tsx#L105-L182",
+      "docs": "docs/portfolio.md",
+      "usage": "<PortfolioWorkTabs title=\"My work\" blog={<BlogList />} projects={<ProjectList />} />",
+      "states": [
+        "blog selected",
+        "projects selected",
+        "pointer selection",
+        "ArrowLeft/ArrowRight/Home/End",
+        "focus-visible",
+        "reduced motion"
+      ]
+    }
+  ],
+  "provenance": {
+    "localSources": [
+      "src/tokens.css",
+      "src/lab.tsx",
+      "src/lab.css",
+      "src/portfolio.tsx",
+      "src/portfolio.css",
+      "docs/foundations.md",
+      "docs/lab.md",
+      "docs/portfolio.md"
+    ],
+    "siteSources": [
+      {
+        "name": "Lab page",
+        "url": "https://lab.jakubmisilo.com/",
+        "localSource": "../../apps/web/src/app/page.tsx"
+      },
+      {
+        "name": "Lab layout",
+        "url": "https://lab.jakubmisilo.com/",
+        "localSource": "../../apps/web/src/app/layout.tsx"
+      },
+      {
+        "name": "Lab API status",
+        "url": "https://lab.jakubmisilo.com/",
+        "localSource": "../../apps/web/src/app/_components/api-status.tsx"
+      },
+      {
+        "name": "Portfolio homepage",
+        "url": "https://jakubmisilo.com/",
+        "localSource": null
+      }
+    ],
+    "designReferences": [
+      {
+        "name": "Design How Quartz",
+        "url": "https://design.how/systems/quartz"
+      },
+      {
+        "name": "Design How Lime",
+        "url": "https://design.how/systems/lime"
+      }
+    ]
+  },
+  "settings": {
+    "font": {
+      "family": "Inter Display",
+      "faces": [
+        {
+          "weight": 400,
+          "style": "normal"
+        },
+        {
+          "weight": 500,
+          "style": "normal"
+        },
+        {
+          "weight": 400,
+          "style": "italic"
+        }
+      ]
+    },
+    "type": {
+      "body": {
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "weight": 400
+      },
+      "small": {
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "weight": 400
+      },
+      "sectionHeading": {
+        "fontSize": "18px",
+        "lineHeight": "28px",
+        "weight": 500
+      },
+      "pageHeading": {
+        "fontSize": "20px",
+        "lineHeight": "28px",
+        "weight": 500
+      }
+    },
+    "shell": {
+      "gutter": "20px",
+      "breakpoints": [
+        {
+          "minWidth": "0px",
+          "maxWidth": "480px"
+        },
+        {
+          "minWidth": "640px",
+          "maxWidth": "560px"
+        },
+        {
+          "minWidth": "768px",
+          "maxWidth": "608px"
+        }
+      ]
+    },
+    "motion": {
+      "durations": ["100ms", "125ms", "150ms", "200ms", "350ms"],
+      "standardEasing": "cubic-bezier(0.4, 0, 0.2, 1)",
+      "reducedMotion": "prefers-reduced-motion: reduce"
+    },
+    "contrast": {
+      "referenceMetadata": "--jm-color-text-subtle",
+      "readableMetadata": "--jm-color-text-readable",
+      "referenceMetadataRatio": "2.62:1",
+      "readableMetadataRatio": "4.83:1"
+    }
+  },
+  "verification": {
+    "status": "source-verified",
+    "viewports": [390, 768, 1280],
+    "network": "local-only",
+    "fontReadiness": "wait for document.fonts.ready",
+    "overflow": "document scroll width must not exceed the viewport",
+    "interactions": [
+      "Lab exposes healthy, failed, and loading states",
+      "Portfolio tabs change selected state and visible panel on pointer and keyboard input",
+      "Reduced motion sets tab transition duration to zero"
+    ]
+  }
+}
